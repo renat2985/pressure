@@ -1,8 +1,8 @@
 # MyWorld Pressure
 
-[<img src="assets/icon.png" width="72" alt="MyWorld Pressure app icon">](https://myworld.lv/pressure/en.html)
+[<img src="assets/banner.png" width="100%" alt="MyWorld Pressure, a self-hosted blood pressure diary with readings, medication records, and reminders">](https://myworld.lv/pressure/en.html)
 
-**[Website](https://myworld.lv/pressure/en.html) · [Hosted diary](https://myworld.lv/pressure.php?lang=en) · [Self-hosting](#self-hosting) · [Downloads](https://github.com/renat2985/pressure/releases/tag/v1.0.0) · [Changelog](CHANGELOG.md)**
+**[Website](https://myworld.lv/pressure/en.html) · [Hosted diary](https://myworld.lv/pressure.php?lang=en) · [Self-hosting](#self-hosting) · [Downloads](https://github.com/renat2985/pressure/releases) · [Changelog](CHANGELOG.md)**
 
 A mobile-first diary for blood pressure, pulse, and medication. Self-host it with one `pressure.php` file and keep your journal in private JSON storage. The interface is available in English, Latvian, and Russian.
 
@@ -36,7 +36,7 @@ The mobile screens show fictional records. Click a screenshot to open it at full
 
 Use a supported PHP 8 release and HTTPS for public hosting. PHP sessions must be available, and the PHP process needs permission to write to a private directory outside the web root.
 
-1. [Download `pressure.php`](https://raw.githubusercontent.com/renat2985/pressure/v1.0.0/pressure.php).
+1. [Download `pressure.php`](https://github.com/renat2985/pressure/releases/latest/download/pressure.php).
 2. Upload it to your hosting and open `/pressure.php`. Add `?lang=en` for English.
 3. Create an owner password of at least 10 characters and record your first reading. Complete the owner setup before sharing the URL, since the first setup creates the owner account.
 
