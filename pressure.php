@@ -2,6 +2,14 @@
 declare(strict_types=1);
 /*
  * Дневник давления — AGPL-3.0-only.
+ * Copyright (C) 2026 Renat (renat2985) for the original MyWorld Pressure contributions.
+ * Original project: https://github.com/renat2985/pressure
+ *
+ * Additional attribution term under GNU AGPL v3 section 7(b). For the
+ * original AGPL-covered MyWorld Pressure contributions owned by Renat (renat2985),
+ * preserve the copyright notice and original project URL above in the
+ * source and in the displayed legal notices of versions containing them.
+ *
  * Reuses the Money Manager UI and its openGym stylesheet and utilities, revision e4a68a9.
  * openGym © 2026 Duarte Santos: https://github.com/DuarteSantos8/openGym
  * Corresponding source: ?source=1
@@ -8483,6 +8491,7 @@ dialog.mm-sheet { padding-top:0; overscroll-behavior-y:none; }
 .mm-release { margin:16px 3px 4px; color:var(--label-2); font-size:var(--fs-footnote); }
 .mm-release a { color:inherit; text-decoration:underline; text-underline-offset:3px; }
 .mm-release + .mm-source { margin-top:6px; }
+.mm-source a { color:inherit; text-decoration:underline; text-underline-offset:.18em; }
 #mm-pull-status { position:fixed; z-index:69; inset:calc(var(--sat) + 10px) 12px auto; width:fit-content; max-width:calc(100% - 24px);
   margin-inline:auto; padding:8px 14px; border:var(--hair) solid var(--sep); border-radius:999px; background:var(--surface-2);
   color:var(--label); font-size:var(--fs-footnote); text-align:center; box-shadow:0 4px 16px #0005; pointer-events:none; }
@@ -8733,7 +8742,7 @@ const financeIcons = {
   devices:'<path d="M12.4 15.5H5.2a1.6 1.6 0 0 1-1.6-1.6V6.2a1.6 1.6 0 0 1 1.6-1.6h12.2a1.6 1.6 0 0 1 1.6 1.6v1.4m-8.4 8v3.8m-3 0h4.6"/><rect x="14" y="9" width="6.8" height="10.7" rx="1.5"/><path d="M17.3 17.4h.2"/>',
 };
 const icon = (name, extra='') => `<svg class="icn ${extra}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--icon-stroke)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${financeIcons[name] || upstreamIcons[aliases[name] || name] || upstreamIcons.list}</svg>`;
-const sourceLink = () => `<a class="mm-source" href="?source=1">${t('Исходный код · AGPL‑3.0')}</a>`;
+const sourceLink = () => `<footer class="mm-source"><div>© 2026 Renat (renat2985) · <a href="https://github.com/renat2985/pressure" target="_blank" rel="noopener noreferrer">MyWorld Pressure · GitHub</a></div><a href="?source=1">${t('Исходный код · AGPL‑3.0')}</a></footer>`;
 const pageHead = (title,subtitle='',actions='') => `<header class="hdr"><div><h1>${esc(title)}</h1>${subtitle ? `<p class="sub">${esc(subtitle)}</p>` : ''}</div>${actions? `<div class="hdr-actions">${actions}</div>`:''}</header>`;
 const iconButton = (glyph,label,action,id='') => `<button type="button" class="iconbtn" data-act="${action}" data-id="${esc(id)}" aria-label="${esc(label)}">${icon(glyph)}</button>`;
 const btn = (label, action, id='', style='tinted sm', disabled=false) => `<button type="button" class="btn ${style}" data-act="${action}" data-id="${esc(id)}"${disabled?' disabled':''}>${esc(label)}</button>`;
@@ -9692,7 +9701,7 @@ function settingsPage() {
     +('<input class="field" id="pressure-settings-search" type="search" aria-label="'+t('Поиск по настройкам')+'" placeholder="'+t('Поиск по настройкам')+'"></label>');
   return pageHead(t('Настройки'),ownJournal()?'':journal.ownerName,iconButton('back',t('На главную'),'go',''))
     +search+(ownJournal()?profileCard():'')+'<div id="pressure-settings-results">'+settingsRows()+'</div>'
-    +(walletAvailable?walletLink('MyWorld Money'):'')+languageLinks()+(ownJournal()?sourceLink():'');
+    +(walletAvailable?walletLink('MyWorld Money'):'')+languageLinks()+sourceLink();
 }
 const reminderLabels={morning:t('Утренний замер'),evening:t('Вечерний замер')};
 const reminderNotice=document.querySelector('#pressure-reminder');
