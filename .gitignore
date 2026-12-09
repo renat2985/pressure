@@ -1,0 +1,11 @@
+.DS_Store
+.env
+.env.*
+/.pressure-*/
+/pressure-data/
+journal.json*
+pressure-*.json
+*.lock
+*.log
+*.csv
+*.pdf
