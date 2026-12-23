@@ -10,7 +10,7 @@ A mobile-first diary for blood pressure, pulse, and medication. Self-host it wit
 
 - Record systolic and diastolic pressure, pulse, medication doses, labels, and notes. Find entries through a searchable history and a weekly calendar.
 - Explore 7, 14, 21, 30, or 90 days of readings. Compare morning and evening averages, view medication markers and pulse on the same date range, and open individual records from chart points.
-- Keep a medication list and review readings recorded before and after a dose.
+- Keep a medication list, create an optional daily medication plan, and review readings recorded before and after a dose. View recorded intake counts and amounts when doses use a consistent unit.
 - Set morning, evening, and follow-up measurement reminders. Enable optional web push for reminders while the diary is closed.
 - Keep a personal diary or enable multiple accounts. Share a diary with view-only or edit access and revoke access from Settings.
 - Export readings as CSV or print a date-range report that you can save as PDF. Download and restore JSON backups.
@@ -52,7 +52,7 @@ Open [http://127.0.0.1:8080/pressure.php?lang=en](http://127.0.0.1:8080/pressure
 
 ### Install on your phone
 
-Open the app over HTTPS and choose **Settings → Install app**. The sign-in screen also has an install button.
+Open the app over HTTPS and choose **Settings → Install app**. The sign-in screen also has an installation card. Use the globe button to change the language, or open **Settings → Language** after signing in.
 
 - **Android** — use the install prompt or the Chrome menu.
 - **iPhone and iPad** — in Safari, tap **Share → Add to Home Screen**, then open the diary from its icon.
@@ -66,6 +66,8 @@ Enable the PHP cURL and OpenSSL extensions in the web and CLI versions of PHP. S
 ```
 
 If the web app uses a custom `PRESSURE_DATA`, set the same value for the scheduled command. If the file sits in a subdirectory of the web root, set `PRESSURE_WEB_ROOT` to that web root for the command.
+
+For shared hosting that supports HTTP cron jobs, the administrator can open **Settings → Measurement reminders → HTTPS cron**, generate a command containing a private key, and configure the hosting scheduler to run that command every minute. Keep the key private.
 
 In the app, open **Settings → Measurement reminders** and choose **Enable push notifications**, then **Test push notifications**. On iPhone and iPad, test from the installed home screen app.
 
@@ -87,7 +89,7 @@ Use [GitHub Issues](https://github.com/renat2985/pressure/issues/new/choose) for
 
 ## License and credits
 
-Copyright © 2026 Renat (renat2985) for the original MyWorld Pressure contributions. [Original project repository](https://github.com/renat2985/pressure).
+Copyright © 2026 Renat K. (renat2985) for the original MyWorld Pressure contributions. [Original project repository](https://github.com/renat2985/pressure).
 
 MyWorld Pressure is licensed under the [GNU Affero General Public License v3.0 only](LICENSE). It reuses interface code and styles from [Money Manager](https://github.com/renat2985/money-manager) and includes selected styles, utilities, and icon artwork from [openGym](https://github.com/DuarteSantos8/openGym/tree/e4a68a9), copyright © 2026 Duarte Santos. The running app links to its corresponding single-file source.
 

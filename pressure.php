@@ -2,11 +2,11 @@
 declare(strict_types=1);
 /*
  * Дневник давления — AGPL-3.0-only.
- * Copyright (C) 2026 Renat (renat2985) for the original MyWorld Pressure contributions.
+ * Copyright (C) 2026 Renat K. (renat2985) for the original MyWorld Pressure contributions.
  * Original project: https://github.com/renat2985/pressure
  *
  * Additional attribution term under GNU AGPL v3 section 7(b). For the
- * original AGPL-covered MyWorld Pressure contributions owned by Renat (renat2985),
+ * original AGPL-covered MyWorld Pressure contributions owned by Renat K. (renat2985),
  * preserve the copyright notice and original project URL above in the
  * source and in the displayed legal notices of versions containing them.
  *
@@ -679,12 +679,18 @@ For more information on this, and how to apply and follow the GNU AGPL, see
 */
 
 date_default_timezone_set('UTC');
+const PRESSURE_RELEASE = 'v1.1.0';
 const PRESSURE_DEFAULT_ACCENT = 'sky';
+const PRESSURE_ICON_VERSION = 2;
+const PRESSURE_ACCENTS = ['brand','sky','orange','violet','pink','red','teal','gold'];
+const PRESSURE_DOSE_PERIODS = ['morning','day','evening'];
+const PRESSURE_STATS_CARDS_VERSION = 2;
 const PRESSURE_STATS_CARDS = [
     'morningEvening'=>['Утро и вечер','sun','gold'],
     'pressure'=>['Давление и приёмы','pressureGauge','brand'],
     'pulse'=>['Пульс','heart','sky'],
     'comparison'=>['Замеры до и после','pill','violet'],
+    'doseUsage'=>['Приём лекарств','pill','violet'],
     'calendar'=>['Календарь наблюдений','calendar','sky'],
 ];
 
@@ -734,6 +740,23 @@ function pressureTranslations(): array
     "Пульс": "Pulse",
     "Замеры до и после": "Measurements before and after",
     "Календарь наблюдений": "Observation calendar",
+    "Приём лекарств": "Medication intake",
+    "Записано приёмов": "Recorded doses",
+    "Количество лекарства": "Amount taken",
+    "Приёмы": "Doses",
+    "Количество": "Amount",
+    "Количество доступно для одного препарата, если все дозы указаны в одной единице.": "Amounts are available for one medicine when all doses use the same unit.",
+    "Нажмите на столбец, чтобы увидеть записи.": "Tap a bar to see the records.",
+    "По дням": "By day",
+    "По 7 дней": "In 7-day groups",
+    "Нет записей о приёме": "No doses recorded",
+    "таб.": "tablets",
+    "капс.": "capsules",
+    "кап.": "drops",
+    "мг": "mg",
+    "г": "g",
+    "мкг": "µg",
+    "мл": "mL",
     "Для журнала давления требуется HTTPS.": "The blood pressure diary requires HTTPS.",
     "Дневник давления": "Blood pressure diary",
     "Пора заглянуть в дневник.": "It’s time to check your diary.",
@@ -874,6 +897,9 @@ function pressureTranslations(): array
     "Откройте страницу в Chrome и нажмите ⋮.": "Open this page in Chrome and tap ⋮.",
     "Выберите «Установить приложение» или «Добавить на главный экран».": "Choose Install app or Add to Home screen.",
     "Установить приложение": "Install app",
+    "Дневник давления на главном экране": "Pressure diary on your Home Screen",
+    "Открывайте дневник одним касанием.": "Open your blood pressure diary with one tap.",
+    "Установить": "Install",
     "Дневник на главном экране": "Open the diary from your home screen",
     "Для чтения и сохранения записей нужно подключение к вашему серверу.": "An internet connection to your server is required to read and save entries.",
     "Запрос не выполнен.": "The request could not be completed.",
@@ -1000,6 +1026,34 @@ function pressureTranslations(): array
     "Обычная доза ·": "Usual dose ·",
     "Доза задаётся при записи": "Enter the dose when logging",
     "Справочник препаратов": "Medicine list",
+    "План приёма лекарств": "Medication plan",
+    "Лекарства сегодня": "Today's medication",
+    "{done} из {total} отмечено": "{done} of {total} recorded",
+    "День": "Afternoon",
+    "Не отмечено": "Unrecorded",
+    "Отметить приём": "Record dose",
+    "Отменить отметку": "Undo dose",
+    "Приём отмечен": "Dose recorded",
+    "Отметка отменена": "Dose undone",
+    "Время дня": "Time of day",
+    "Если приёмов одного препарата несколько, ручная запись засчитывается по времени: утро — до 12:00, день — до 17:00, затем вечер.": "If a medicine is scheduled more than once a day, manual records count by time: morning before noon, afternoon before 5 pm, then evening.",
+    "Добавить приём в план": "Add a scheduled dose",
+    "Включить план": "Turn on the plan",
+    "Приостановить план": "Pause the plan",
+    "План включён": "Plan is on",
+    "План выключен": "Plan is off",
+    "За последние 7 дней": "Last 7 days",
+    "Удалить приём из плана?": "Remove this scheduled dose?",
+    "Удалить из плана": "Remove from plan",
+    "Укажите препарат, время дня и дозу.": "Select a medicine and time of day, and enter the dose.",
+    "Проверьте план приёма лекарств.": "Check the medication plan.",
+    "Этот приём уже есть в плане.": "This dose is already scheduled.",
+    "Приём не найден в плане.": "The scheduled dose was not found.",
+    "Обновите план на сегодня и повторите.": "Refresh today's schedule and try again.",
+    "План приёма заполнен.": "The medication plan is full.",
+    "Добавьте приём в план.": "Add a dose to the plan.",
+    "В плане пока нет приёмов.": "No doses scheduled yet.",
+    "Доза по плану": "Scheduled dose",
     "Добавить препарат": "Add medicine",
     "Записать приём:": "Log a dose of",
     "Добавьте препарат, чтобы записывать приём из списка.": "Add a medicine to log a dose from the list.",
@@ -1137,7 +1191,15 @@ function pressureTranslations(): array
     "Включить push": "Enable push notifications",
     "Тест push": "Test push notifications",
     "Серверный планировщик работает.": "The server scheduler is running.",
-    "Для push при закрытом дневнике настройте на сервере запуск php pressure.php --send-reminders раз в минуту.": "To receive push notifications while the diary is closed, schedule php pressure.php --send-reminders on the server once a minute.",
+    "Для push при закрытом дневнике запускайте cron раз в минуту.": "For push notifications while the diary is closed, run the cron job once a minute.",
+    "Cron через HTTPS": "HTTPS cron",
+    "Только администратор может настроить cron.": "Only the administrator can configure cron.",
+    "Создать ключ и команду": "Generate key and command",
+    "Новый ключ заменит предыдущий. Скопируйте команду сразу после создания.": "A new key replaces the previous one. Copy the command when you generate it.",
+    "Команда для планировщика": "Scheduler command",
+    "Копировать команду": "Copy command",
+    "Команда скопирована": "Command copied",
+    "Вставьте команду в планировщик и выберите запуск каждую минуту.": "Paste the command into the scheduler and run it every minute.",
     "Выключить звук в дневнике": "Mute sounds in the diary",
     "Включить звук в дневнике": "Enable sounds in the diary",
     "Звук в открытом дневнике можно включить здесь. Звук системных уведомлений задаётся в настройках устройства.": "This controls sounds while the diary is open. System notification sounds are set on the device.",
@@ -1255,6 +1317,7 @@ function pressureTranslations(): array
     "Журнал восстановлен": "Diary restored",
     "Обновляю приложение…": "Updating the app…",
     "Язык": "Language",
+    "Версия приложения": "App version",
     "Загрузка…": "Loading…",
     "Основная навигация": "Main navigation",
     "Напоминание о замере": "Measurement reminder",
@@ -1267,6 +1330,23 @@ function pressureTranslations(): array
     "Пульс": "Pulss",
     "Замеры до и после": "Mērījumi pirms un pēc",
     "Календарь наблюдений": "Novērojumu kalendārs",
+    "Приём лекарств": "Zāļu lietošana",
+    "Записано приёмов": "Reģistrētās devas",
+    "Количество лекарства": "Lietotais zāļu daudzums",
+    "Приёмы": "Devas",
+    "Количество": "Daudzums",
+    "Количество доступно для одного препарата, если все дозы указаны в одной единице.": "Daudzums pieejams vienām zālēm, ja visas devas norādītas vienā mērvienībā.",
+    "Нажмите на столбец, чтобы увидеть записи.": "Pieskarieties stabiņam, lai skatītu ierakstus.",
+    "По дням": "Pa dienām",
+    "По 7 дней": "7 dienu grupās",
+    "Нет записей о приёме": "Nav reģistrētu devu",
+    "таб.": "tabl.",
+    "капс.": "kaps.",
+    "кап.": "pil.",
+    "мг": "mg",
+    "г": "g",
+    "мкг": "µg",
+    "мл": "ml",
     "Для журнала давления требуется HTTPS.": "Asinsspiediena dienasgrāmatai nepieciešams HTTPS.",
     "Дневник давления": "Asinsspiediena dienasgrāmata",
     "Пора заглянуть в дневник.": "Laiks ieskatīties dienasgrāmatā.",
@@ -1407,6 +1487,9 @@ function pressureTranslations(): array
     "Откройте страницу в Chrome и нажмите ⋮.": "Atveriet šo lapu pārlūkā Chrome un pieskarieties ⋮.",
     "Выберите «Установить приложение» или «Добавить на главный экран».": "Izvēlieties «Instalēt lietotni» vai «Pievienot sākuma ekrānam».",
     "Установить приложение": "Instalēt lietotni",
+    "Дневник давления на главном экране": "Asinsspiediena dienasgrāmata sākuma ekrānā",
+    "Открывайте дневник одним касанием.": "Atveriet asinsspiediena dienasgrāmatu ar vienu pieskārienu.",
+    "Установить": "Instalēt",
     "Дневник на главном экране": "Dienasgrāmata sākuma ekrānā",
     "Для чтения и сохранения записей нужно подключение к вашему серверу.": "Lai skatītu un saglabātu ierakstus, nepieciešams savienojums ar serveri.",
     "Запрос не выполнен.": "Pieprasījumu neizdevās izpildīt.",
@@ -1533,6 +1616,34 @@ function pressureTranslations(): array
     "Обычная доза ·": "Parastā deva ·",
     "Доза задаётся при записи": "Devu norāda ierakstā",
     "Справочник препаратов": "Zāļu saraksts",
+    "План приёма лекарств": "Zāļu lietošanas plāns",
+    "Лекарства сегодня": "Zāles šodien",
+    "{done} из {total} отмечено": "Atzīmēts: {done} no {total}",
+    "День": "Diena",
+    "Не отмечено": "Nav atzīmēts",
+    "Отметить приём": "Atzīmēt lietošanu",
+    "Отменить отметку": "Atcelt atzīmi",
+    "Приём отмечен": "Lietošana atzīmēta",
+    "Отметка отменена": "Atzīme atcelta",
+    "Время дня": "Dienas laiks",
+    "Если приёмов одного препарата несколько, ручная запись засчитывается по времени: утро — до 12:00, день — до 17:00, затем вечер.": "Ja vienas zāles paredzētas vairākas reizes dienā, manuālos ierakstus pieskaita pēc laika: rīts līdz 12.00, diena līdz 17.00, pēc tam vakars.",
+    "Добавить приём в план": "Pievienot devu plānam",
+    "Включить план": "Ieslēgt plānu",
+    "Приостановить план": "Apturēt plānu",
+    "План включён": "Plāns ir ieslēgts",
+    "План выключен": "Plāns ir izslēgts",
+    "За последние 7 дней": "Pēdējās 7 dienas",
+    "Удалить приём из плана?": "Izņemt devu no plāna?",
+    "Удалить из плана": "Izņemt no plāna",
+    "Укажите препарат, время дня и дозу.": "Norādiet zāles, dienas laiku un devu.",
+    "Проверьте план приёма лекарств.": "Pārbaudiet zāļu lietošanas plānu.",
+    "Этот приём уже есть в плане.": "Šī deva jau ir plānā.",
+    "Приём не найден в плане.": "Deva plānā nav atrasta.",
+    "Обновите план на сегодня и повторите.": "Atjauniniet šodienas plānu un mēģiniet vēlreiz.",
+    "План приёма заполнен.": "Zāļu lietošanas plāns ir pilns.",
+    "Добавьте приём в план.": "Pievienojiet devu plānam.",
+    "В плане пока нет приёмов.": "Plānā vēl nav devu.",
+    "Доза по плану": "Plānotā deva",
     "Добавить препарат": "Pievienot zāles",
     "Записать приём:": "Reģistrēt devu",
     "Добавьте препарат, чтобы записывать приём из списка.": "Pievienojiet zāles, lai sarakstā varētu reģistrēt devu.",
@@ -1670,7 +1781,15 @@ function pressureTranslations(): array
     "Включить push": "Ieslēgt pašpiegādes paziņojumus",
     "Тест push": "Pārbaudīt pašpiegādes paziņojumus",
     "Серверный планировщик работает.": "Servera plānotājs darbojas.",
-    "Для push при закрытом дневнике настройте на сервере запуск php pressure.php --send-reminders раз в минуту.": "Lai saņemtu paziņojumus, kamēr dienasgrāmata ir aizvērta, ieplānojiet serverī komandas php pressure.php --send-reminders izpildi reizi minūtē.",
+    "Для push при закрытом дневнике запускайте cron раз в минуту.": "Lai saņemtu paziņojumus, kad dienasgrāmata ir aizvērta, palaidiet cron uzdevumu reizi minūtē.",
+    "Cron через HTTPS": "Cron ar HTTPS",
+    "Только администратор может настроить cron.": "Cron var iestatīt tikai administrators.",
+    "Создать ключ и команду": "Izveidot atslēgu un komandu",
+    "Новый ключ заменит предыдущий. Скопируйте команду сразу после создания.": "Jaunā atslēga aizstās iepriekšējo. Nokopējiet komandu uzreiz pēc izveides.",
+    "Команда для планировщика": "Plānotāja komanda",
+    "Копировать команду": "Kopēt komandu",
+    "Команда скопирована": "Komanda nokopēta",
+    "Вставьте команду в планировщик и выберите запуск каждую минуту.": "Ielīmējiet komandu plānotājā un iestatiet palaišanu reizi minūtē.",
     "Выключить звук в дневнике": "Izslēgt skaņu dienasgrāmatā",
     "Включить звук в дневнике": "Ieslēgt skaņu dienasgrāmatā",
     "Звук в открытом дневнике можно включить здесь. Звук системных уведомлений задаётся в настройках устройства.": "Šeit var regulēt skaņu, kamēr dienasgrāmata ir atvērta. Sistēmas paziņojumu skaņu iestata ierīcē.",
@@ -1788,6 +1907,7 @@ function pressureTranslations(): array
     "Журнал восстановлен": "Dienasgrāmata atjaunota",
     "Обновляю приложение…": "Atjaunina lietotni…",
     "Язык": "Valoda",
+    "Версия приложения": "Lietotnes versija",
     "Загрузка…": "Ielādē…",
     "Основная навигация": "Galvenā navigācija",
     "Напоминание о замере": "Mērījuma atgādinājums",
@@ -1928,7 +2048,7 @@ header('X-Robots-Tag: noindex');
 header('Content-Language: '.pressureLanguage());
 header('Referrer-Policy: no-referrer');
 header('X-Content-Type-Options: nosniff');
-header("Content-Security-Policy: default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; worker-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
 
 $secure = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
 $local = PHP_SAPI === 'cli-server' && in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1','::1'], true)
@@ -1943,9 +2063,27 @@ if (!is_string($path) || !preg_match('~^/(?!/)[A-Za-z0-9._/%-]*$~D', $path)
     http_response_code(404);
     exit;
 }
+if (($_GET['app-style'] ?? '') === '1') {
+    $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+    if (!in_array($method, ['GET', 'HEAD'], true)) {
+        header('Allow: GET, HEAD');
+        http_response_code(405);
+        exit;
+    }
+    $style = pressureAppStyle();
+    $etag = '"'.hash('sha256', $style).'"';
+    header('Content-Type: text/css; charset=UTF-8');
+    header('Cache-Control: public, no-cache');
+    header('ETag: '.$etag);
+    if (($_SERVER['HTTP_IF_NONE_MATCH'] ?? '') === $etag) http_response_code(304);
+    elseif ($method === 'GET') echo $style;
+    exit;
+}
+if (($_GET['cron'] ?? '') === 'reminders') runPressureHttpCron();
 if (($_GET['worker'] ?? '') === '1') {
     header('Content-Type: application/javascript; charset=UTF-8');
     echo 'const notificationText = '.jsonText([pressureText('Дневник давления'),pressureText('Пора заглянуть в дневник.')]).";\n";
+    echo 'const notificationIcon = '.jsonText('?app-icon=192&v='.PRESSURE_ICON_VERSION).";\n";
     echo <<<'JS'
 const journal = new URL(self.registration.scope);
 self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
@@ -1953,7 +2091,7 @@ self.addEventListener('activate', event => event.waitUntil(self.clients.claim())
 self.addEventListener('push', event => {
   event.waitUntil(self.registration.showNotification(notificationText[0], {
     body: notificationText[1],
-    icon: new URL('?app-icon=192',journal).href,
+    icon: new URL(notificationIcon,journal).href,
     tag: 'pressure-reminder',
     renotify: true
   }));
@@ -1978,17 +2116,39 @@ if (($_GET['manifest'] ?? '') === '1') {
         'name'=>pressureText('Дневник давления'),'short_name'=>pressureText('Давление'),
         'lang'=>pressureLanguage(),'display'=>'standalone','background_color'=>'#000000','theme_color'=>'#000000',
         'icons'=>[
-            ['src'=>$path.'?app-icon=192','sizes'=>'192x192','type'=>'image/png','purpose'=>'any'],
-            ['src'=>$path.'?app-icon=512','sizes'=>'512x512','type'=>'image/png','purpose'=>'any maskable'],
+            ['src'=>$path.'?app-icon=192&v='.PRESSURE_ICON_VERSION,'sizes'=>'192x192','type'=>'image/png','purpose'=>'any'],
+            ['src'=>$path.'?app-icon=512&v='.PRESSURE_ICON_VERSION,'sizes'=>'512x512','type'=>'image/png','purpose'=>'any maskable'],
         ],
     ]);
     exit;
 }
+if (($_GET['app-startup'] ?? '') === '1') {
+    $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+    if (!in_array($method, ['GET', 'HEAD'], true)) {
+        header('Allow: GET, HEAD');
+        http_response_code(405);
+        exit;
+    }
+    header('Content-Type: image/png');
+    header('Cache-Control: public, max-age=86400');
+    if ($method === 'GET') {
+        $width = 1170;
+        $height = 2532;
+        $chunk = static function (string $type, string $data): string {
+            return pack('N', strlen($data)) . $type . $data . pack('N', crc32($type . $data));
+        };
+        echo "\x89PNG\r\n\x1a\n"
+            . $chunk('IHDR', pack('NNCCCCC', $width, $height, 8, 2, 0, 0, 0))
+            . $chunk('IDAT', gzcompress(str_repeat("\x00", (1 + 3 * $width) * $height)))
+            . $chunk('IEND', '');
+    }
+    exit;
+}
 if (isset($_GET['app-icon'])) {
     $icons = [
-        180 => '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',
-        192 => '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',
-        512 => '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'
+        180 => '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',
+        192 => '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',
+        512 => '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'
     ];
     $size = $_GET['app-icon'];
     if (!is_string($size) || !isset($icons[$size])) {
@@ -2348,11 +2508,206 @@ function checkMedicineId(string $id): void
     reject($id !== '' && !preg_match('/^[a-f0-9]{24}$/D', $id), 'Препарат не найден.');
 }
 
+function dosePlanClock(): DateTimeImmutable
+{
+    $timezone = $_GET['timezone'] ?? '';
+    $valid = is_string($timezone) && in_array($timezone, DateTimeZone::listIdentifiers(DateTimeZone::ALL_WITH_BC), true);
+    return new DateTimeImmutable('now', new DateTimeZone($valid ? $timezone : 'Europe/Riga'));
+}
+
+function dosePlanAt(array $state, string $day): array
+{
+    foreach (array_reverse($state['dosePlan'] ?? [], true) as $date => $plan) {
+        if ($date <= $day) return $plan;
+    }
+    return ['enabled'=>false,'slots'=>[]];
+}
+
+function saveDosePlan(array &$state, string $day, array $plan): void
+{
+    $state['dosePlan'][$day] = $plan;
+    ksort($state['dosePlan']);
+    $state['dosePlan'] = array_slice($state['dosePlan'], -32, null, true);
+}
+
+function dosePlanSlot(array $input, array $medicines): array
+{
+    $medicineId = stringField($input, 'medicineId', 24);
+    $period = stringField($input, 'period', 12);
+    $dose = stringField($input, 'dose', 120);
+    reject(!isset($medicines[$medicineId]) || !in_array($period, PRESSURE_DOSE_PERIODS, true)
+        || !preg_match('/^[^\p{Cc}]+$/uD', $dose), 'Укажите препарат, время дня и дозу.');
+    return compact('medicineId','period','dose');
+}
+
+function restoreDosePlan($history, array $medicines): array
+{
+    reject(!is_array($history) || count($history) > 32, 'Проверьте план приёма лекарств.');
+    foreach ($history as $day => &$plan) {
+        $date = is_string($day) ? DateTimeImmutable::createFromFormat('!Y-m-d', $day) : false;
+        reject(!$date || $date->format('Y-m-d') !== $day || !is_array($plan) || !is_bool($plan['enabled'] ?? null)
+            || !is_array($plan['slots'] ?? null) || count($plan['slots']) > 48, 'Проверьте план приёма лекарств.');
+        $slots = [];
+        $scheduled = [];
+        foreach ($plan['slots'] as $id => $input) {
+            reject(!is_string($id) || !preg_match('/^[a-f0-9]{24}$/D', $id) || !is_array($input), 'Проверьте план приёма лекарств.');
+            $slot = dosePlanSlot($input, $medicines);
+            $key = $slot['medicineId'].':'.$slot['period'];
+            reject(isset($scheduled[$key]), 'Этот приём уже есть в плане.');
+            $scheduled[$key] = true;
+            $slots[$id] = $slot;
+        }
+        $plan = ['enabled'=>$plan['enabled'] && $slots !== [],'slots'=>$slots];
+    }
+    unset($plan);
+    ksort($history);
+    return $history;
+}
+
+function indexPlanDoses(array $state, DateTimeImmutable $now, DateTimeImmutable $start): array
+{
+    $doses = [];
+    $catalog = [];
+    foreach ($state['medicines'] as $id => $medicine) {
+        $catalog[$medicine['name']] = $id;
+    }
+    $from = $start->getTimestamp();
+    $until = $now->getTimestamp();
+    foreach ($state['entries'] as $id => $entry) {
+        if ($entry['type'] !== 'dose' || $entry['timestamp'] < $from || $entry['timestamp'] > $until) continue;
+        $medicine = $entry['medicineId'] ?? $catalog[$entry['name']] ?? null;
+        if ($medicine === null) continue;
+        $local = $now->setTimestamp($entry['timestamp']);
+        $hour = (int)$local->format('G');
+        $period = $hour < 12 ? 'morning' : ($hour < 17 ? 'day' : 'evening');
+        $doses[$local->format('Y-m-d')][$medicine][] = [
+            'id'=>$id,'period'=>$period,'slot'=>$entry['planSlot'] ?? null,'timestamp'=>$entry['timestamp'],
+        ];
+    }
+    return $doses;
+}
+
+function matchPlanDoses(array $slots, array $byMedicine): array
+{
+    $counts = array_count_values(array_column($slots, 'medicineId'));
+    $matched = [];
+    foreach ($byMedicine as $medicine => $doses) {
+        if (!isset($counts[$medicine])) continue;
+        usort($doses, static fn(array $a, array $b): int => $a['timestamp'] <=> $b['timestamp'] ?: strcmp($a['id'], $b['id']));
+        foreach ($doses as $dose) {
+            $id = $dose['slot'];
+            if ($id !== null && ($slots[$id]['medicineId'] ?? null) === $medicine) $matched[$id] ??= $dose['id'];
+        }
+        foreach ($doses as $dose) {
+            if ($dose['slot'] !== null) continue;
+            foreach ($slots as $id => $slot) {
+                if (isset($matched[$id]) || $slot['medicineId'] !== $medicine) continue;
+                if ($counts[$medicine] === 1 || $dose['period'] === $slot['period']) {
+                    $matched[$id] = $dose['id'];
+                    break;
+                }
+            }
+        }
+    }
+    return $matched;
+}
+
+function dosePlanSummary(array $state): array
+{
+    $now = dosePlanClock();
+    $day = $now->format('Y-m-d');
+    $plan = dosePlanAt($state, $day);
+    $result = ['day'=>$day,'enabled'=>$plan['enabled'],'slots'=>(object)$plan['slots'],'today'=>(object)[],'week'=>(object)[]];
+    if (!$plan['enabled']) return $result;
+
+    $start = $now->setTime(0, 0)->modify('-6 days');
+    $doses = indexPlanDoses($state, $now, $start);
+    $week = [];
+    for ($offset=0; $offset<7; $offset++) {
+        $date = $start->modify("+$offset days")->format('Y-m-d');
+        $schedule = dosePlanAt($state, $date);
+        if (!$schedule['enabled']) continue;
+        $matches = matchPlanDoses($schedule['slots'], $doses[$date] ?? []);
+        foreach ($schedule['slots'] as $id => $slot) {
+            $medicine = $slot['medicineId'];
+            $week[$medicine] ??= ['done'=>0,'total'=>0];
+            $week[$medicine]['total']++;
+            $week[$medicine]['done'] += (int)isset($matches[$id]);
+        }
+        if ($date === $day) $result['today'] = (object)$matches;
+    }
+    $result['week'] = (object)$week;
+    return $result;
+}
+
+function changeDosePlan(array &$state, string $action, string $id, array $input): ?int
+{
+    $now = dosePlanClock();
+    $day = $now->format('Y-m-d');
+    $plan = dosePlanAt($state, $day);
+    $slots = $plan['slots'];
+    reject(($id !== '' || in_array($action, ['planRemove','planMark','planUndo'], true)) && !isset($slots[$id]),
+        'Приём не найден в плане.');
+
+    if ($action === 'planMark' || $action === 'planUndo') {
+        reject(!$plan['enabled'] || ($input['day'] ?? null) !== $day, 'Обновите план на сегодня и повторите.');
+        $matches = matchPlanDoses($slots, indexPlanDoses($state, $now, $now->setTime(0, 0))[$day] ?? []);
+        $matched = $matches[$id] ?? null;
+        if ($action === 'planUndo') {
+            reject($matched === null || ($input['entryId'] ?? null) !== $matched
+                || ($state['entries'][$matched]['planSlot'] ?? null) !== $id, 'Приём не найден в плане.');
+            unset($state['entries'][$matched]);
+            return null;
+        }
+        if ($matched !== null) return null;
+        $slot = $slots[$id];
+        $medicine = $state['medicines'][$slot['medicineId']];
+        reject($medicine['archived'], 'Препарат недоступен. Выберите его из справочника.');
+        $entry = ['type'=>'dose','at'=>$now->format('Y-m-d\TH:i'),'timestamp'=>$now->getTimestamp(),
+            'timezone'=>$now->getTimezone()->getName(),'name'=>$medicine['name'],'dose'=>$slot['dose'],'medicineId'=>$slot['medicineId'],
+            'note'=>'','tags'=>[],'planSlot'=>$id];
+        $entry = withPostDoseReminder($entry, null, preferences($state)['postDoseReminder'], $now->getTimestamp());
+        $state['entries'][bin2hex(random_bytes(12))] = $entry;
+        return $entry['followUpAt'] ?? null;
+    }
+
+    if ($action === 'planSave') {
+        $slot = dosePlanSlot($input, $state['medicines']);
+        reject($state['medicines'][$slot['medicineId']]['archived'], 'Препарат недоступен. Выберите его из справочника.');
+        foreach ($slots as $existingId => $existing) {
+            reject($existingId !== $id && $existing['medicineId'] === $slot['medicineId'] && $existing['period'] === $slot['period'],
+                'Этот приём уже есть в плане.');
+        }
+        reject($id === '' && count($slots) >= 48, 'План приёма заполнен.');
+        if ($slots === []) $plan['enabled'] = true;
+        $plan['slots'][$id ?: bin2hex(random_bytes(12))] = $slot;
+    } elseif ($action === 'planRemove') {
+        unset($plan['slots'][$id]);
+        if ($plan['slots'] === []) $plan['enabled'] = false;
+    } else {
+        reject($slots === [] || !is_bool($input['enabled'] ?? null), 'Добавьте приём в план.');
+        $plan['enabled'] = $input['enabled'];
+    }
+    saveDosePlan($state, $day, $plan);
+    return null;
+}
+
 function preferences(array $state): array
 {
-    return ($state['preferences'] ?? []) + ['name'=>'Дневник давления','theme'=>'dark','accent'=>PRESSURE_DEFAULT_ACCENT,'hours'=>4,
+    $settings = ($state['preferences'] ?? []) + ['name'=>'Дневник давления','theme'=>'dark','accent'=>PRESSURE_DEFAULT_ACCENT,'hours'=>4,
         'reminders'=>['morning'=>['enabled'=>false,'time'=>'08:00'],'evening'=>['enabled'=>false,'time'=>'20:00']],
         'statsCards'=>array_keys(PRESSURE_STATS_CARDS),'postDoseReminder'=>['enabled'=>false,'minutes'=>null]];
+    $settings['statsCards'] = upgradedStatsCards($settings['statsCards'], $settings['statsCardsVersion'] ?? 1);
+    $settings['statsCardsVersion'] = PRESSURE_STATS_CARDS_VERSION;
+    return $settings;
+}
+
+function upgradedStatsCards(array $cards, int $version): array
+{
+    if ($version < PRESSURE_STATS_CARDS_VERSION && $cards && !in_array('doseUsage', $cards, true)) {
+        $cards[] = 'doseUsage';
+    }
+    return $cards;
 }
 
 function recordStatsCards($cards): array
@@ -2738,7 +3093,7 @@ function accountJournalPath(string $id, string $admin): string
     return $id === $admin ? dataPath() : dataPath().'.user-'.$id.'.json';
 }
 
-function dispatchAllPressurePush(): void
+function dispatchAllPressurePush(): bool
 {
     $paths = [dataPath()];
     if (pressureRegistryExists()) {
@@ -2746,13 +3101,68 @@ function dispatchAllPressurePush(): void
             array_merge([dataPath()],array_map(static fn(string $id): string => accountJournalPath($id, $registry['admin']),
                 array_keys(array_filter($registry['users'], static fn(array $user): bool => empty($user['deleting']))))));
     }
+    $ok = true;
     foreach (array_unique($paths) as $file) {
         try {
             if (is_file($file)) dispatchPressurePush($file);
         } catch (Throwable $error) {
+            $ok = false;
             error_log('Pressure push: '.$error->getMessage());
         }
     }
+    return $ok;
+}
+
+function pressureCronPath(): string
+{
+    return dataPath().'.cron.json';
+}
+
+function rotatePressureCronKey(): void
+{
+    $allowed = withJournal(static function (array $state): bool {
+        if (!signedIn($state)) throw new JournalSignInRequired();
+        $context = $GLOBALS['pressureContext'] ?? null;
+        if (!$context) return empty($GLOBALS['pressureWalletMode']);
+        return $context['workspace'] === '' && ($context['walletAccounts']
+            ? $context['walletAdministrator'] : $context['id'] === $context['admin']);
+    });
+    if (!$allowed) throw new PressureAccessDenied('Только администратор может настроить cron.');
+
+    $key = bin2hex(random_bytes(32));
+    withPressureStore(pressureCronPath(), static fn(): array => ['schema'=>1],
+        static function (array &$config) use ($key): void {
+            $config['keyHash'] = hash('sha256', $key);
+        }, 1024);
+    outputJson(['key'=>$key]);
+}
+
+function runPressureHttpCron(): void
+{
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+        header('Allow: POST');
+        http_response_code(405);
+        exit;
+    }
+    $key = $_SERVER['HTTP_X_PRESSURE_CRON_KEY'] ?? '';
+    if (!is_string($key) || !preg_match('/^[a-f0-9]{64}$/D', $key)) {
+        http_response_code(403);
+        exit;
+    }
+    try {
+        $file = pressureCronPath();
+        $raw = !is_link($file) && is_file($file) ? @file_get_contents($file, false, null, 0, 1024) : false;
+        $hash = $raw === false ? '' : (json_decode($raw, true)['keyHash'] ?? '');
+        if (!is_string($hash) || !hash_equals($hash, hash('sha256', $key))) {
+            http_response_code(403);
+            exit;
+        }
+        http_response_code(dispatchAllPressurePush() ? 204 : 503);
+    } catch (Throwable $error) {
+        error_log('Pressure cron: '.$error->getMessage());
+        http_response_code(503);
+    }
+    exit;
 }
 
 function pressureProfile(array $in): array
@@ -3187,7 +3597,8 @@ function publicJournal(array $state, bool $initializeRemember = false): array
         'version'=>$signed ? ($state['version'] ?? 0) : 0,
         'preferences'=>$settings,
         'medicines'=>$signed ? (object)$state['medicines'] : (object)[],
-        'entries'=>$signed ? (object)$state['entries'] : (object)[]];
+        'entries'=>$signed ? (object)$state['entries'] : (object)[],
+        'dosePlan'=>$signed && empty($context['workspace']) ? dosePlanSummary($state) : null];
 }
 
 function recordPreferences(array $in): array
@@ -3198,7 +3609,7 @@ function recordPreferences(array $in): array
     $theme = stringField($in, 'theme', 12);
     $accent = stringField($in, 'accent', 12);
     $hours = (int)stringField($in, 'hours', 4);
-    reject(!in_array($theme, ['dark','light','auto'], true) || !in_array($accent, ['brand','sky','orange','violet','pink','red','teal','gold'], true)
+    reject(!in_array($theme, ['dark','light','auto'], true) || !in_array($accent, PRESSURE_ACCENTS, true)
         || !in_array($hours, [1,2,4,8], true), 'Проверьте настройки.');
     return compact('name','theme','accent','hours');
 }
@@ -3292,7 +3703,7 @@ if (isset($_GET['api'])) {
                     throw new JournalSignInRequired();
                 }
                 return ['format'=>'pressure-journal','schema'=>1,'entries'=>(object)$state['entries'],
-                    'medicines'=>(object)$state['medicines'],'preferences'=>preferences($state)];
+                    'medicines'=>(object)$state['medicines'],'preferences'=>preferences($state),'dosePlan'=>$state['dosePlan'] ?? []];
             });
             header('Content-Disposition: attachment; filename="pressure-'.date('Y-m-d').'.json"');
             outputJson($backup);
@@ -3361,6 +3772,7 @@ if (isset($_GET['api'])) {
         if (in_array($action, ['pushSubscribe','pushUnsubscribe','pushTest'], true)) {
             handlePushAction($action, $in);
         }
+        if ($action === 'cronKeyRotate') rotatePressureCronKey();
         if ($action === 'changePassword') {
             $password=pressureAccountPassword($in,true);
             reject(($in['confirmation']??null)!==$password,'Пароли не совпадают.');
@@ -3410,7 +3822,9 @@ if (isset($_GET['api'])) {
                 reject($id !== '' && !preg_match('/^[a-f0-9]{24}$/D', $id), 'Запись не найдена.');
                 reject($id !== '' && !isset($state['entries'][$id]), 'Запись уже удалена.');
             }
-            if ($action === 'save') {
+            if (in_array($action, ['planSave','planRemove','planToggle','planMark','planUndo'], true)) {
+                $savedFollowUpAt = changeDosePlan($state, $action, $id, $in);
+            } elseif ($action === 'save') {
                 $previous = $state['entries'][$id] ?? null;
                 $medicineId = stringField($in, 'medicineId', 32);
                 checkMedicineId($medicineId);
@@ -3430,6 +3844,9 @@ if (isset($_GET['api'])) {
                 if ($previous && $previous['timestamp'] === $entry['timestamp']) {
                     $entry['at'] = $previous['at'];
                     $entry['timezone'] = $previous['timezone'] ?? 'Europe/Riga';
+                    if (isset($previous['planSlot']) && isset($entry['medicineId']) && $entry['medicineId'] === $previous['medicineId']) {
+                        $entry['planSlot'] = $previous['planSlot'];
+                    }
                 }
                 $entry = withPostDoseReminder($entry,$previous,preferences($state)['postDoseReminder'],time());
                 $state['entries'][$id ?: bin2hex(random_bytes(12))] = $entry;
@@ -3454,12 +3871,21 @@ if (isset($_GET['api'])) {
                 checkMedicineId($id);
                 reject(!isset($state['medicines'][$id]), 'Препарат не найден.');
                 $state['medicines'][$id]['archived'] = !$state['medicines'][$id]['archived'];
+                if ($state['medicines'][$id]['archived']) {
+                    $day = dosePlanClock()->format('Y-m-d');
+                    $plan = dosePlanAt($state, $day);
+                    $remaining = array_filter($plan['slots'], static fn(array $slot): bool => $slot['medicineId'] !== $id);
+                    if ($remaining !== $plan['slots']) {
+                        saveDosePlan($state, $day, ['enabled'=>$plan['enabled'] && $remaining !== [],'slots'=>$remaining]);
+                    }
+                }
             } elseif ($action === 'profileName') {
                 $state['profileName']=pressureDisplayName($in);
             } elseif ($action === 'preferences') {
                 $state['preferences'] = recordPreferences($in) + preferences($state);
             } elseif ($action === 'statsPreferences') {
-                $state['preferences'] = ['statsCards'=>recordStatsCards($in['statsCards'] ?? null)] + preferences($state);
+                $state['preferences'] = ['statsCards'=>recordStatsCards($in['statsCards'] ?? null),
+                    'statsCardsVersion'=>PRESSURE_STATS_CARDS_VERSION] + preferences($state);
             } elseif ($action === 'reminders') {
                 $state['preferences'] = ['reminders'=>reminderSchedule($in)] + preferences($state);
                 if (array_key_exists('postDoseReminder',$in)) {
@@ -3497,14 +3923,21 @@ if (isset($_GET['api'])) {
                             $record['medicineId'] = $medicineId;
                         }
                     }
+                    if (isset($entry['planSlot'], $record['medicineId'])) {
+                        $planSlot = stringField($entry, 'planSlot', 24);
+                        reject(!preg_match('/^[a-f0-9]{24}$/D', $planSlot), 'Проверьте план приёма лекарств.');
+                        $record['planSlot'] = $planSlot;
+                    }
                     $entries[$entryId] = $record;
                 }
                 $settings = $backup['preferences'] + preferences([]);
                 if (is_int($settings['hours'])) {
                     $settings['hours'] = (string)$settings['hours'];
                 }
+                $cards = recordStatsCards($settings['statsCards']);
                 $state['preferences'] = recordPreferences($settings) + ['reminders'=>reminderSchedule((array) $settings['reminders']),
-                    'statsCards'=>recordStatsCards($settings['statsCards']),'postDoseReminder'=>recordPostDoseReminder($settings['postDoseReminder'])];
+                    'statsCards'=>upgradedStatsCards($cards, (int)($backup['preferences']['statsCardsVersion'] ?? 1)),
+                    'statsCardsVersion'=>PRESSURE_STATS_CARDS_VERSION,'postDoseReminder'=>recordPostDoseReminder($settings['postDoseReminder'])];
                 $state['entries'] = $entries;
                 unset($state['medicines']);
                 if (isset($backup['medicines'])) {
@@ -3522,6 +3955,7 @@ if (isset($_GET['api'])) {
                     }
                 }
                 prepareMedicineCatalog($state);
+                $state['dosePlan'] = restoreDosePlan($backup['dosePlan'] ?? [], $state['medicines']);
             } else {
                 throw new JournalError('Действие недоступно.');
             }
@@ -3548,14 +3982,46 @@ if (isset($_GET['api'])) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
+<script>
+const pressureAppearance = (() => {
+  const key = 'myworld.pressure.appearance:' + location.pathname;
+  const systemTheme = matchMedia('(prefers-color-scheme:light)');
+  const accents = <?= jsonText(PRESSURE_ACCENTS) ?>;
+  const defaultAccent = <?= jsonText(PRESSURE_DEFAULT_ACCENT) ?>;
+  const normalize = value => ({
+    theme:['dark','light','auto'].includes(value?.theme) ? value.theme : 'dark',
+    accent:accents.includes(value?.accent) ? value.accent : defaultAccent
+  });
+  let saved = normalize(null);
+  try { saved = normalize(JSON.parse(localStorage.getItem(key))); } catch {}
+
+  function apply(settings, remember = false) {
+    const appearance = settings ? normalize(settings) : saved;
+    if (remember && (appearance.theme !== saved.theme || appearance.accent !== saved.accent)) {
+      saved = appearance;
+      try { localStorage.setItem(key, JSON.stringify(saved)); } catch {}
+    }
+    const light = appearance.theme === 'light' || (appearance.theme === 'auto' && systemTheme.matches);
+    document.documentElement.dataset.theme = light ? 'light' : 'dark';
+    document.documentElement.dataset.accent = appearance.accent;
+    document.querySelector('[name=theme-color]').content = light ? '#f2f2f7' : '#000000';
+  }
+  apply();
+  return { apply, systemTheme };
+})();
+</script>
 <meta name="csrf" content="<?= htmlspecialchars($_SESSION['csrf'], ENT_QUOTES, 'UTF-8') ?>">
 <meta name="pressure-build" content="<?= pressureBuild() ?>">
-<link rel="manifest" href="?manifest=1">
-<link rel="icon" type="image/png" href="?app-icon=192">
-<link rel="apple-touch-icon" href="?app-icon=180">
+<link rel="manifest" href="?manifest=1&amp;v=<?= PRESSURE_ICON_VERSION ?>">
+<link rel="icon" type="image/png" sizes="192x192" href="?app-icon=192&amp;v=<?= PRESSURE_ICON_VERSION ?>">
+<link rel="apple-touch-icon" sizes="180x180" href="?app-icon=180&amp;v=<?= PRESSURE_ICON_VERSION ?>">
+<link rel="apple-touch-startup-image" href="?app-startup=1" media="(orientation: portrait)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title><?= pressureHtml('Дневник давления') ?></title>
-<style>
+<?php
+function pressureAppStyle(): string
+{
+    return <<<'PRESSURE_APP_CSS'
 /* ============================================================================
    openGym — design system
    ----------------------------------------------------------------------------
@@ -8473,9 +8939,57 @@ dialog.mm-sheet { padding-top:0; overscroll-behavior-y:none; }
 .mm-sheet-head h3:focus { outline:none; }
 .mm-receipt { display:block; max-width:100%; max-height:320px; border-radius:var(--r); margin-top:7px; }
 .mm-receipt + .mm-check { margin-top:8px; }
-.mm-login { padding-top:clamp(32px,15vh,112px); }
+.mm-login { padding-top:clamp(22px,7vh,76px); }
+.mm-login-top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.login-language { position:relative; flex:none; z-index:8; }
+.login-language-trigger { display:flex; align-items:center; justify-content:center; gap:5px; min-height:44px; padding:0 10px; border-radius:24px; background:var(--surface); color:var(--label); cursor:pointer; list-style:none; font-size:var(--fs-footnote); font-weight:600; }
+.login-language-trigger svg { width:20px; height:20px; flex:none; }
+.login-language-trigger[aria-expanded="true"] { background:var(--surface-2); color:var(--acc-ink); }
+.login-language-trigger:focus-visible, .login-language-options :is(a,button):focus-visible { outline:2px solid var(--acc); outline-offset:2px; }
+.login-language-options { position:absolute; inset-inline-end:0; top:calc(100% + 7px); display:grid; width:176px; padding:5px; background:var(--surface-2); border-radius:var(--r-card); box-shadow:0 8px 26px rgb(0 0 0 / 28%), 0 0 0 1px color-mix(in srgb,var(--label) 10%,transparent); }
+.login-language-options[hidden] { display:none!important; }
+.login-language-trigger, .login-language-options :is(a,button) { touch-action:manipulation; cursor:pointer; }
+.login-language-options :is(a,button) { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; padding:8px 12px; border-radius:var(--r-sm); color:var(--label); background:transparent; font:inherit; font-size:var(--fs-subhead); text-align:start; text-decoration:none; }
+.login-language-options :is(a,button):hover { background:var(--surface); }
+.login-language-options [aria-current="true"] { color:var(--acc-ink); background:var(--acc-soft); }
+.login-language-options [aria-current="true"]::after { content:""; display:block; width:6px; height:11px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); margin-inline-end:2px; }
+.mm-login-emblem {
+  position:relative; display:grid; place-items:center; width:108px; height:91px;
+  margin-bottom:12px; color:var(--acc-ink);
+}
+.mm-login-emblem > span {
+  display:grid; place-items:center; width:76px; height:76px; border-radius:24px;
+  border:1px solid var(--acc-line); background:linear-gradient(135deg,var(--acc-soft),var(--surface));
+  box-shadow:0 7px 35px var(--acc-soft); transform:rotate(-8deg);
+}
+.mm-login-emblem > span > .icn { width:37px; height:37px; }
+.mm-login-emblem > .icn { position:absolute; inset-inline-end:3px; inset-block-start:4px; transform:rotate(12deg); }
+.mm-login-emblem > .icn:last-child {
+  inset-inline-end:4px; inset-block:auto 3px; width:17px; height:17px; color:var(--red-ink,var(--red));
+}
+.mm-login .mm-form label:not(.mm-check) { gap:7px; }
+.mm-login input.field {
+  min-height:47px; border:1px solid transparent; border-radius:var(--r);
+  padding:10px 12px; background:var(--surface-2); color:var(--label);
+  font-size:1rem; letter-spacing:normal;
+}
+.mm-login input.field:focus { box-shadow:none; }
+.mm-login input.field:focus-visible { outline:2px solid var(--acc); outline-offset:3px; }
 .mm-login .btn { margin-top:4px; }
-.mm-login-install { margin:9px 3px 4px; }
+.app-install-banner { margin-top:12px; padding:12px; }
+.app-install-content { display:grid; grid-template-columns:46px minmax(0,1fr) auto; align-items:center; gap:10px; }
+.app-install-content img { display:block; border-radius:12px; }
+.app-install-copy { min-width:0; }
+.card .app-install-copy h2 { margin:0; color:var(--label); font-size:var(--fs-body); font-weight:600; line-height:1.25; overflow-wrap:anywhere; }
+.app-install-copy .mm-hint { margin:3px 0 0; line-height:1.35; }
+.mm-login .app-install-action { margin-top:0; }
+.btn.app-install-action { width:auto; min-height:44px; padding:8px 10px; gap:5px; white-space:nowrap; font-size:var(--fs-subhead); border-radius:var(--r-sm); }
+.app-install-action .icn { width:17px; height:17px; flex:none; }
+@media(max-width:400px) {
+  .app-install-content { grid-template-columns:46px minmax(0,1fr); }
+  .btn.app-install-action { grid-column:1/-1; width:100%; }
+}
+@media(display-mode:standalone) { .app-install-banner { display:none!important; } }
 .mm-install { display:grid; gap:13px; }
 .mm-install-icon { flex:none; border-radius:12px; }
 .mm-install-steps { padding:12px 14px; border-radius:var(--r-card); background:var(--surface); }
@@ -8483,9 +8997,6 @@ dialog.mm-sheet { padding-top:0; overscroll-behavior-y:none; }
 .mm-install-steps ol { padding-inline-start:1.35rem; }
 .mm-install-steps li { padding-inline-start:3px; margin-block:7px; color:var(--label-2); font-size:var(--fs-subhead); }
 .mm-install-steps li:last-child { margin-bottom:0; }
-.mm-language { display:flex; align-items:center; flex-wrap:wrap; gap:9px; margin:15px 3px 4px; color:var(--label-2); font-size:var(--fs-footnote); }
-.mm-language a { display:inline-flex; align-items:center; min-height:40px; padding:4px 11px; border-radius:var(--r); color:var(--label); background:var(--surface); }
-.mm-language a[aria-current] { color:var(--acc-ink); background:color-mix(in srgb,var(--acc) 13%,var(--surface)); }
 .mm-source { display:block; margin:16px 3px 4px; color:var(--label-2); font-size:var(--fs-footnote); width:fit-content; }
 .mm-app-switch { display:inline-flex; min-height:44px; margin-top:12px; }
 .mm-release { margin:16px 3px 4px; color:var(--label-2); font-size:var(--fs-footnote); }
@@ -8532,6 +9043,14 @@ dialog.mm-sheet { padding-top:0; overscroll-behavior-y:none; }
 .pressure-medicine+.pressure-medicine{border-top:var(--hair) solid var(--sep-op)}
 .pressure-medicine .mm-row{flex:1;min-width:0}
 .pressure-medicine>.btn{flex:none;min-height:44px}
+.pressure-dose-plan .pressure-plan-group{margin-top:12px}
+.pressure-dose-plan .pressure-plan-group h3{margin:0 0 5px;color:var(--label-2);font-size:var(--fs-footnote)}
+.pressure-dose-plan .mm-block{background:var(--surface-2)}
+.pressure-dose-plan .mm-row .mm-grow{overflow-wrap:anywhere}
+@media(max-width:350px){
+  .pressure-dose-plan .mm-row{padding-inline:7px;gap:6px}
+  .pressure-dose-plan .pressure-medicine>.btn{padding-inline:9px}
+}
 .pressure-reminder-card { margin:0; padding:10px 12px; }
 .pressure-reminder-card .mm-card-title { margin:2px 0 4px; }
 .pressure-reminder-card .mm-hint { margin-top:6px; }
@@ -8568,6 +9087,12 @@ body:has(#mm-toast:not([hidden])) .pressure-reminder{transform:translateY(-64px)
 .pressure-chart-legend{display:flex;gap:6px 12px;flex-wrap:wrap;font-size:var(--fs-footnote);color:var(--label-2);margin-top:8px}
 .pressure-chart-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:5px;background:var(--series)}
 .pressure-chart-legend .pressure-guide-key{width:14px;height:0;border-top:2px dashed var(--series);border-radius:0;vertical-align:middle}
+.pressure-usage-bars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(29px,1fr);gap:4px;overflow-x:auto;margin-top:8px;padding:3px}
+.pressure-usage-bars button{display:flex;align-items:flex-end;justify-content:center;height:98px;padding:3px;border:0;border-radius:6px;background:var(--surface-2);color:var(--acc);cursor:pointer}
+.pressure-usage-bars button[disabled]{opacity:.48;cursor:default}
+.pressure-usage-bar{height:var(--bar-height);max-width:38px;min-height:4px;width:78%;border-radius:5px 5px 2px 2px;background:currentColor}
+.pressure-usage-bars button[disabled] .pressure-usage-bar{height:2px;min-height:0;background:var(--label-3)}
+.pressure-usage-axis{display:flex;justify-content:space-between;gap:8px;font-size:var(--fs-footnote);color:var(--label-2);margin-top:5px}
 .pressure-routine-day{margin-top:12px;padding:12px;border-radius:var(--r);background:var(--surface-2)}
 .pressure-routine-day h3{margin:0;font-size:var(--fs-subhead)}
 .pressure-routine-day .iconbtn{flex:none}
@@ -8597,7 +9122,10 @@ body:has(#mm-toast:not([hidden])) .pressure-reminder{transform:translateY(-64px)
 .mm-entry-pair input[type=time]{appearance:none;display:block;padding-inline:10px}
 .mm-entry-pair input[type=time]::-webkit-date-and-time-value{text-align:left}
 #mm-toast .btn{margin-inline-start:5px}
-</style>
+PRESSURE_APP_CSS;
+}
+?>
+<link rel="stylesheet" href="?app-style=1&amp;v=<?= substr(pressureBuild(), 0, 12) ?>">
 </head>
 <body class="no-tabbar">
 <main id="app"><div class="page"><header class="hdr"><div><h1><?= pressureHtml('Дневник давления') ?></h1><p class="sub" role="status"><?= pressureHtml('Загрузка…') ?></p></div></header></div></main>
@@ -8704,6 +9232,8 @@ const upstreamIcons = {
 };
 const aliases = {home:'house',settings:'gear',search:'magnifier',back:'chevronLeft',next:'chevronRight',close:'xmark',spark:'sparkles'};
 const financeIcons = {
+  globe:'<circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.1 2.2 3.2 5.1 3.2 8.2s-1.1 6-3.2 8.2c-2.1-2.2-3.2-5.1-3.2-8.2s1.1-6 3.2-8.2Z"/>',
+  printer:'<path d="M7 8V4h10v4M7 17H4V9h16v8h-3M7 14h10v7H7zM16 12h1"/>',
   pressureGauge:'<circle cx="12" cy="12" r="8"/><path d="M8 16h8m-4-4 3-3M7 11h.1m3-4h.1m6.8 4h.1"/><circle cx="12" cy="12" r="1"/>',
   grip:'<path d="M9 6h.01m6 0h.01M9 12h.01m6 0h.01M9 18h.01m6 0h.01" stroke-width="2.7"/>',
   wallet:'<rect x="3.5" y="6" width="17" height="13" rx="2.6"/><path d="M4.6 6 16 3.8M20.5 10.1h-5.3a2.4 2.4 0 0 0 0 4.8h5.3m-4.9-2.4h.1"/>',
@@ -8742,7 +9272,7 @@ const financeIcons = {
   devices:'<path d="M12.4 15.5H5.2a1.6 1.6 0 0 1-1.6-1.6V6.2a1.6 1.6 0 0 1 1.6-1.6h12.2a1.6 1.6 0 0 1 1.6 1.6v1.4m-8.4 8v3.8m-3 0h4.6"/><rect x="14" y="9" width="6.8" height="10.7" rx="1.5"/><path d="M17.3 17.4h.2"/>',
 };
 const icon = (name, extra='') => `<svg class="icn ${extra}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--icon-stroke)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${financeIcons[name] || upstreamIcons[aliases[name] || name] || upstreamIcons.list}</svg>`;
-const sourceLink = () => `<footer class="mm-source"><div>© 2026 Renat (renat2985) · <a href="https://github.com/renat2985/pressure" target="_blank" rel="noopener noreferrer">MyWorld Pressure · GitHub</a></div><a href="?source=1">${t('Исходный код · AGPL‑3.0')}</a></footer>`;
+const sourceLink = () => `<footer class="mm-source"><div>© 2026 Renat K. (renat2985) · <a href="https://github.com/renat2985/pressure" target="_blank" rel="noopener noreferrer">MyWorld Pressure · GitHub</a></div><a href="?source=1">${t('Исходный код · AGPL‑3.0')}</a></footer>`;
 const pageHead = (title,subtitle='',actions='') => `<header class="hdr"><div><h1>${esc(title)}</h1>${subtitle ? `<p class="sub">${esc(subtitle)}</p>` : ''}</div>${actions? `<div class="hdr-actions">${actions}</div>`:''}</header>`;
 const iconButton = (glyph,label,action,id='') => `<button type="button" class="iconbtn" data-act="${action}" data-id="${esc(id)}" aria-label="${esc(label)}">${icon(glyph)}</button>`;
 const btn = (label, action, id='', style='tinted sm', disabled=false) => `<button type="button" class="btn ${style}" data-act="${action}" data-id="${esc(id)}"${disabled?' disabled':''}>${esc(label)}</button>`;
@@ -8954,7 +9484,7 @@ const standaloneMode=matchMedia('(display-mode: standalone)');
 let installPrompt, installedHere=false;
 function syncInstallButtons() {
   const installed=installedHere||standaloneMode.matches||navigator.standalone===true;
-  document.querySelectorAll('[data-act=installApp]').forEach(button=>button.hidden=installed);
+  document.querySelectorAll('[data-act=installApp], .app-install-banner').forEach(element=>element.hidden=installed);
 }
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;});
 window.addEventListener('appinstalled',()=>{installedHere=true;installPrompt=undefined;syncInstallButtons();});
@@ -8965,7 +9495,7 @@ function installHelp() {
   const android=/Android/i.test(navigator.userAgent);
   const iphone=steps('iPhone / iPad',[t('Откройте страницу в Safari и нажмите «Поделиться».'),t('Выберите «На экран Домой».'),t('Включите «Открывать как веб-приложение», если есть такой пункт, и нажмите «Добавить».')]);
   const chrome=steps('Android',[t('Откройте страницу в Chrome и нажмите ⋮.'),t('Выберите «Установить приложение» или «Добавить на главный экран».')]);
-  showDialog(t('Установить приложение'),('<div class="mm-install"><div class="mm-actions"><img class="mm-install-icon" src="?app-icon=180" alt="" width="48" height="48"><strong>'+t('Дневник на главном экране')+'</strong></div>')
+  showDialog(t('Установить приложение'),('<div class="mm-install"><div class="mm-actions"><img class="mm-install-icon" src="?app-icon=180&amp;v=<?= PRESSURE_ICON_VERSION ?>" alt="" width="48" height="48"><strong>'+t('Дневник на главном экране')+'</strong></div>')
     +(apple?iphone:android?chrome:iphone+chrome)+('<p class="mm-hint">'+t('Для чтения и сохранения записей нужно подключение к вашему серверу.')+'</p></div>'));
 }
 async function installApp() {
@@ -8978,7 +9508,6 @@ async function installApp() {
     if(choice?.outcome==='accepted'){installedHere=true;syncInstallButtons();}
   } catch {installHelp();}
 }
-const userTheme=matchMedia('(prefers-color-scheme:light)');
 const textSizeKey='myworld.pressure.text-size';
 const textSizes=[{id:'normal',label:t('Обычный размер')},{id:'large',label:t('Крупный текст')}];
 let textSize='normal';
@@ -8990,21 +9519,32 @@ function setTextSize(id) {
   try { localStorage.setItem(textSizeKey,id); } catch {}
   document.documentElement.dataset.textSize=id;
 }
-function languageLinks() {
-  const links=[['ru','Русский'],['en','English'],['lv','Latviešu']].map(([code,label])=>{
-    const url=new URL(location.href);
-    url.searchParams.set('lang',code);
-    return '<a href="'+esc(url.href)+'" lang="'+code+'"'+(code===language?' aria-current="true"':'')+'>'+label+'</a>';
-  }).join('');
-  return '<nav class="mm-language" aria-label="'+esc(t('Язык'))+'">'+links+'</nav>';
+const languageOptions=[['en','English'],['ru','Русский'],['lv','Latviešu']];
+const languageName=()=>languageOptions.find(([code])=>code===language)?.[1]||'English';
+function languageUrl(code) {
+  const url=new URL(location.href);
+  url.searchParams.set('lang',code);
+  return url.href;
+}
+function loginLanguageMenu() {
+  const links=languageOptions.map(([code,label])=>`<a href="${esc(languageUrl(code))}" lang="${code}" ${code===language?'aria-current="true"':''}>${label}</a>`).join('');
+  return `<div class="login-language"><button type="button" class="login-language-trigger" aria-expanded="false" aria-controls="login-language-options" aria-label="${esc(t('Язык'))} (${language.toUpperCase()})">${icon('globe')}<span>${language.toUpperCase()}</span></button><nav id="login-language-options" class="login-language-options" aria-label="${esc(t('Язык'))}" hidden>${links}</nav></div>`;
+}
+function languageSettings() {
+  showDialog(t('Язык'),block(languageOptions.map(([code,label])=>row('globe','sky',label,'','changeLanguage',code,
+    code===language?icon('checkCircle','lrow-k'):'<span></span>','',code===language))));
+}
+function changeLanguage(code) {
+  if (!languageOptions.some(([id])=>id===code)) return;
+  dialog.close();
+  if (code!==language) location.assign(languageUrl(code));
 }
 function applyTheme() {
-  const {theme='dark',accent=<?= jsonText(PRESSURE_DEFAULT_ACCENT) ?>}=journal?.preferences||{};
-  document.documentElement.dataset.theme=theme==='auto'?(userTheme.matches?'light':'dark'):theme;
-  document.documentElement.dataset.accent=accent;
+  if (journal?.signedIn) pressureAppearance.apply(journal.preferences,!journal.workspace);
+  else pressureAppearance.apply();
   document.title=journal?.signedIn?journal.preferences.name:t('Дневник давления');
 }
-userTheme.addEventListener('change',applyTheme);
+pressureAppearance.systemTheme.addEventListener('change',applyTheme);
 function accept(next) {
   if (!journal?.signedIn || journal.preferences.hours!==next.preferences.hours) windowHours=next.preferences.hours;
   journal=next;
@@ -9013,6 +9553,7 @@ function accept(next) {
 async function call(action,data) {
   const params=new URLSearchParams({api:action});
   if(workspaceId()&&data?.action!=='joinShare')params.set('workspace',workspaceId());
+  if(action==='state'||action==='change')params.set('timezone',browserTimezone());
   const response=await fetch('?'+params,data===undefined?{cache:'no-store'}:{
     method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify({...data,accountKey:journal?.account?.id})
   });
@@ -9085,13 +9626,22 @@ const walletAvailable=<?= is_file(__DIR__.'/wallet.php')?'true':'false' ?>;
 const walletLink=(label,fragment='')=>'<a class="btn ghost sm mm-app-switch" href="wallet.php'+fragment+'" target="_self">'+icon('wallet')+esc(label)+'</a>';
 const legacyAccess=new URLSearchParams(location.search).get('legacy')==='1';
 let registering=location.hash==='#register';
+function installPromotion() {
+  return `<section class="card app-install-banner"><div class="app-install-content">
+    <img class="mm-install-icon" src="?app-icon=180&amp;v=<?= PRESSURE_ICON_VERSION ?>" width="46" height="46" alt="">
+    <div class="app-install-copy"><h2>${esc(t('Дневник давления на главном экране'))}</h2><p class="mm-hint">${esc(t('Открывайте дневник одним касанием.'))}</p></div>
+    <button class="btn tinted sm app-install-action" type="button" data-act="installApp" aria-label="${esc(t('Установить приложение'))}" aria-haspopup="dialog">${icon('download')}<span>${esc(t('Установить'))}</span></button>
+  </div></section>`;
+}
 function loginPage(error='') {
   nav.hidden=true; document.body.classList.add('no-tabbar');
   const legacyLogin=Boolean(legacyAccess&&journal?.walletAccounts&&journal.legacyAvailable);
   const setup=journal?.setup, accounts=journal?.accounts&&!legacyLogin, prepare=Boolean(accounts&&registering&&journal?.registrationOpen);
   const title=setup?t('Создать журнал'):prepare?t('Создать аккаунт'):legacyLogin?t('Войти в старый дневник'):t('Войти');
   const subtitle=setup?t('Создайте пароль для своего журнала'):journal?.walletAccounts&&!legacyLogin?t('Вход с аккаунтом MyWorld'):t('Давление, пульс и лекарства');
-  app.innerHTML='<article class="page mm-page mm-login">'+pageHead(t('Дневник давления'),subtitle)
+  app.innerHTML='<article class="page mm-page mm-login">'
+    +'<div class="mm-login-top"><div class="mm-login-emblem" aria-hidden="true"><span>'+icon('pressureGauge')+'</span>'+icon('spark')+icon('heart')+'</div>'+loginLanguageMenu()+'</div>'
+    +pageHead(t('Дневник давления'),subtitle)
     +'<div class="card"><form class="mm-form" data-form="'+(prepare?'register':'login')+'">'
     +(invitationToken()?('<p class="mm-hint">'+t('Войдите в свой аккаунт, чтобы принять приглашение.')+'</p>'):'')
     +(accounts?accountFields(prepare):'')+fLabel(setup||prepare?t('Новый пароль'):t('Пароль'),textField('password','',
@@ -9099,8 +9649,8 @@ function loginPage(error='') {
     +check('remember',t('Оставаться в системе на этом устройстве 30 дней'),journal?.rememberDefault!==false)
     +'<p class="mm-error" role="alert">'+esc(error)+'</p><button class="btn primary" type="submit">'+title+'</button>'
     +(accounts&&journal?.registrationOpen?btn(prepare?t('Вернуться ко входу'):t('Создать аккаунт'),'toggleRegistration'):'')
-    +(legacyLogin?'<a class="btn ghost" href="'+esc(location.pathname)+('">'+t('Войти с аккаунтом MyWorld')+'</a>'):'')+'</form></div>'+languageLinks()
-    +'<div class="mm-login-install">'+btn(t('Установить приложение'),'installApp')+'</div>'+sourceLink()+'</article>';
+    +(legacyLogin?'<a class="btn ghost" href="'+esc(location.pathname)+('">'+t('Войти с аккаунтом MyWorld')+'</a>'):'')+'</form></div>'
+    +installPromotion()+sourceLink()+'</article>';
   syncInstallButtons();
 }
 function calendar(items) {
@@ -9112,12 +9662,18 @@ function calendar(items) {
     const day=entryDay(entry);
     counts.set(day,(counts.get(day)||0)+1);
   }
+  const peak=Math.max(...days.map(day=>counts.get(day)||0));
   return '<div class="card"><div class="mm-between mm-week-head">'+iconButton('back',t('Предыдущая неделя'),'week','-1')
     +'<strong>'+esc(weekOffset?(t('Неделя с')+' ')+labelDate(monday):t('Эта неделя'))+'</strong>'
     +iconButton('next',t('Следующая неделя'),'week','1')+'</div><div class="week">'
-    +days.map(day=>'<button type="button" class="wday '+(active===day?'on ':'')+(day===now?'today':'')+'" data-act="day" data-id="'+day+'" aria-pressed="'+(active===day)+'" aria-label="'+esc(labelDate(day)+(' '+t('· записей')+' ')+(counts.get(day)||0))+'">'
-      +'<div class="lbl">'+esc(weekday(day,'short'))+'</div><div class="num">'+Number(day.slice(8))+'</div>'
-      +'<div class="dot '+(counts.has(day)?'done':'')+'" aria-hidden="true"></div></button>').join('')
+    +days.map(day=>{
+      const count=counts.get(day)||0;
+      const opacity=peak ? (0.3+0.7*count/peak).toFixed(2) : '1';
+      return `<button type="button" class="wday ${active===day?'on ':''}${day===now?'today':''}" data-act="day" data-id="${day}"
+        aria-pressed="${active===day}" aria-label="${esc(labelDate(day)+' '+t('· записей')+' '+count)}">
+        <div class="lbl">${esc(weekday(day,'short'))}</div><div class="num">${Number(day.slice(8))}</div>
+        <div class="dot ${count?'done':''}" style="opacity:${opacity}" aria-hidden="true"></div></button>`;
+    }).join('')
     +'</div><button class="mm-snapshot" data-act="dayLog">'+tile('calendar','brand')+'<span class="mm-grow"><span class="mm-hint">'
     +esc(active===now?t('Сегодня'):labelDate(active))+('</span><strong>'+t('Записи за день')+'</strong></span>')
     +'<span class="mm-cta">'+(counts.get(active)||0)+'</span></button></div>';
@@ -9134,6 +9690,7 @@ function home() {
     +'</div>'+tile('heart','brand')+'</div>'+(reading?.pulse?('<p class="mm-hint pressure-space">'+t('Пульс ·')+' ')+reading.pulse+(' '+t('уд/мин')+'</p>'):'')
     +(dose?('<p class="mm-hint pressure-space">'+t('Последний приём ·')+' ')+esc(dose.name)+' · '+esc(dose.dose)+' · '+stamp(localEntry(dose))+'</p>':'')+'</section>'
     +(canEditDiary()?'<div class="mm-actions pressure-space">'+btn(t('Измерение'),'newReading','','primary')+btn(t('Приём лекарства'),'newDose')+'</div>':'')
+    +todayDosePlan()
     +section(t('Последние записи'),btn(t('Все'),'openHistory','','ghost sm'))+(recent.length?journalBlock(recent,true):empty(t('Записей пока нет.')));
 }
 function historyGroups() {
@@ -9150,7 +9707,8 @@ function historyGroups() {
 }
 function historyPage() {
   const tags=[...new Set(ordered().flatMap(([,entry])=>tagsOf(entry)))].sort((a,b)=>a.localeCompare(b,locale));
-  return pageHead(t('История'),filteredDay?labelDate(filteredDay):t('Измерения и приёмы'))
+  const print=ownJournal()?iconButton('printer',t('Экспорт PDF'),'printReport'):'';
+  return pageHead(t('История'),filteredDay?labelDate(filteredDay):t('Измерения и приёмы'),print)
     +'<section class="card mm-form">'+fLabel(t('Поиск'),textField('query',query,('id="pressure-search" type="search" placeholder="'+t('Препарат, метка или заметка')+'"')))
     +'<div class="mm-grid2 pressure-history-filters">'+fLabel(t('Тип'),choose('historyType',typeOptions,filterType,'data-filter="type"'))
     +fLabel(t('Метка'),choose('historyTag',[{id:'',label:t('Все метки'),icon:'tag',color:'violet'},...tags.map(id=>({id,label:id,icon:'tag',color:'violet'}))],filterTag,'data-filter="tag"'))+'</div>'
@@ -9491,6 +10049,75 @@ function doseComparisonCard(doses,all) {
     :statHint(t('За период приёмы лекарств не записывали.'));
   return statCard(...statsCards.comparison,statHint(t('График показывает изменения между замерами. По ним нельзя определить, чем вызвано изменение.'))+comparison);
 }
+let usageMedicine=null, usageMetric='count';
+const doseUnits=new Map([
+  ...['таб','таблетка','таблетки','таблеток','tab','tablet','tablets','tabl','tablete','tabletes','tablešu'].map(unit=>[unit,'таб.']),
+  ...['капс','капсула','капсулы','капсул','cap','caps','capsule','capsules','kaps','kapsula','kapsulas','kapsulu'].map(unit=>[unit,'капс.']),
+  ...['кап','капля','капли','капель','drop','drops','pil','piliens','pilieni','pilienu'].map(unit=>[unit,'кап.']),
+  ['мг','мг'],['mg','мг'],['г','г'],['g','г'],['мкг','мкг'],['mcg','мкг'],['µg','мкг'],['μg','мкг'],['ug','мкг'],['мл','мл'],['ml','мл']
+]);
+function parseDoseAmount(dose) {
+  const value=dose.trim().toLowerCase().match(/^(\d{1,6}(?:[.,]\d{1,3})?|1\/2|1\/4|3\/4|[½¼¾])\s*(\p{L}+)\.?$/u);
+  if(!value)return null;
+  const [,raw,unitText]=value;
+  const unit=doseUnits.get(unitText);
+  const amount=({'½':0.5,'1/2':0.5,'¼':0.25,'1/4':0.25,'¾':0.75,'3/4':0.75})[raw]??Number(raw.replace(',','.'));
+  return unit&&amount>0?{amount,unit}:null;
+}
+function doseAmountSeries(items) {
+  const parsed=items.map(([,entry])=>parseDoseAmount(entry.dose));
+  const unit=parsed[0]?.unit;
+  if(!unit||!parsed.every(dose=>dose?.unit===unit))return null;
+  return {unit,values:new Map(items.map(([id],index)=>[id,parsed[index].amount]))};
+}
+function doseUsageBuckets(items,from,to,perBucket,amounts) {
+  const days=new Map();
+  for(const [id,entry] of items) {
+    const day=entryDay(entry);
+    days.set(day,(days.get(day)||0)+(amounts?.get(id)??1));
+  }
+  const buckets=[];
+  for(let first=from;first<=to;first=dayShift(first,perBucket)) {
+    const end=dayShift(first,perBucket-1);
+    const last=end>to?to:end;
+    let value=0;
+    for(let day=first;day<=last;day=dayShift(day,1))value+=days.get(day)||0;
+    buckets.push({first,last,value});
+  }
+  return buckets;
+}
+const doseUsageNumber=new Intl.NumberFormat(locale,{maximumFractionDigits:3});
+const doseUsageRange=(first,last)=>first===last?labelDate(first):labelDate(first)+' – '+labelDate(last);
+function doseUsageCard(doses,from,to) {
+  const choices=medicineOptions(doses);
+  if(!choices.some(option=>option.id===usageMedicine))usageMedicine=choices.length===2?choices[1].id:'';
+  const items=usageMedicine?doses.filter(([,entry])=>medicineKey(entry)===usageMedicine):doses;
+  if(!items.length)return statCard(...statsCards.doseUsage,statHint(t('Нет записей о приёме')));
+
+  const series=usageMedicine?doseAmountSeries(items):null;
+  const inUnits=usageMetric==='amount'&&series!==null;
+  const perBucket=period>21?7:1;
+  const buckets=doseUsageBuckets(items,from,to,perBucket,inUnits?series.values:null);
+  const max=Math.max(...buckets.map(bucket=>bucket.value));
+  const total=buckets.reduce((sum,bucket)=>sum+bucket.value,0);
+  const label=t(inUnits?'Количество лекарства':'Записано приёмов');
+  const format=value=>doseUsageNumber.format(value)+(inUnits?' '+t(series.unit):'');
+  const bars=buckets.map(({first,last,value})=>{
+    const range=doseUsageRange(first,last);
+    return `<button type="button" aria-label="${esc(range+' · '+format(value))}" title="${esc(range+' · '+format(value))}"
+      data-act="doseUsageRange" data-id="${first}|${last}"${value?'':' disabled'}>
+      <span class="pressure-usage-bar" style="--bar-height:${graphNumber(100*value/max)}%" aria-hidden="true"></span></button>`;
+  }).join('');
+  const body='<div class="pressure-space">'+fLabel(t('Препарат'),choose('usageMedicine',choices,usageMedicine,'data-filter="usageMedicine"'))+'</div>'
+    +(series?'<div class="pressure-space">'+seg([['count',t('Приёмы')],['amount',t('Количество')]],inUnits?'amount':'count','usageMetric')+'</div>'
+      :statHint(t('Количество доступно для одного препарата, если все дозы указаны в одной единице.')))
+    +`<figure class="pressure-space"><figcaption class="mm-between"><strong>${esc(label+' · '+format(total))}</strong>
+      <span class="mm-hint">${t(perBucket===1?'По дням':'По 7 дней')}</span></figcaption>
+      <div class="pressure-usage-bars" role="group" aria-label="${esc(label)}">${bars}</div>
+      <div class="pressure-usage-axis"><span>${labelDate(from)}</span><span>${labelDate(to)}</span></div></figure>`
+    +statHint(t('Нажмите на столбец, чтобы увидеть записи.'));
+  return statCard(...statsCards.doseUsage,body);
+}
 function statsPage() {
   const head=pageHead(t('Статистика'),t('Измерения и фактические приёмы'),ownJournal()?iconButton('settings',t('Настроить статистику'),'statsPreferences'):'');
   const enabled=new Set(journal.preferences.statsCards ?? Object.keys(statsCards));
@@ -9507,20 +10134,103 @@ function statsPage() {
     +(enabled.has('pressure')?pressureTimeline(readings,doses,axis):'')
     +(enabled.has('pulse')?pulseTimeline(readings,axis):'')
     +(enabled.has('comparison')?doseComparisonCard(doses,all):'')
+    +(enabled.has('doseUsage')?doseUsageCard(doses,from,to):'')
     +(enabled.has('calendar')?observationCalendar(days):'');
 }
 function medicineSubtitle(item) {
   return item.usualDose?(t('Обычная доза ·')+' ')+item.usualDose:t('Доза задаётся при записи');
 }
+const dosePeriods=[['morning',t('Утро')],['day',t('День')],['evening',t('Вечер')]];
+const dosePeriodLabel=id=>dosePeriods.find(period=>period[0]===id)?.[1]||'';
+const dosePlanCount=(done,total)=>t('{done} из {total} отмечено').replace('{done}',done).replace('{total}',total);
+function todayDosePlan() {
+  const plan=journal.dosePlan;
+  if(!plan?.enabled)return '';
+  const slots=Object.entries(plan.slots);
+  const groups=dosePeriods.map(([period,label])=>{
+    const items=slots.filter(([,slot])=>slot.period===period).map(([id,slot])=>{
+      const entryId=plan.today[id], entry=journal.entries[entryId];
+      const status=entry?entry.dose+' · '+time(localEntry(entry)):slot.dose+' · '+t('Не отмечено');
+      const summary=row(entry?'checkCircle':'pill',entry?'brand':'violet',catalog()[slot.medicineId].name,status,
+        entry?'record':'',entryId);
+      const action=entry
+        ?(entry.planSlot===id?btn(t('Отменить отметку'),'undoPlanDose',id,'ghost sm'):'')
+        :btn(t('Отметить приём'),'markPlanDose',id);
+      return '<div class="pressure-medicine">'+summary+action+'</div>';
+    });
+    return items.length?'<div class="pressure-plan-group"><h3>'+esc(label)+'</h3>'+block(items)+'</div>':'';
+  });
+  return '<section class="card pressure-space pressure-dose-plan"><div class="mm-card-head"><h2>'+t('Лекарства сегодня')+'</h2>'
+    +tile('pill','violet')+'</div><p class="mm-hint" role="status">'+esc(dosePlanCount(Object.keys(plan.today).length,slots.length))+'</p>'
+    +groups.join('')+'</section>';
+}
+function dosePlanWeek() {
+  if(!journal.dosePlan?.enabled)return '';
+  const week=Object.entries(journal.dosePlan.week).sort(([a],[b])=>catalog()[a].name.localeCompare(catalog()[b].name,locale));
+  return week.length?section(t('За последние 7 дней'))+block(week.map(([id,item])=>
+    row('pill','violet',catalog()[id].name,dosePlanCount(item.done,item.total)))):'';
+}
+function dosePlanSettings() {
+  const plan=journal.dosePlan;
+  if(!plan)return;
+  const slots=Object.entries(plan.slots);
+  const repeated=new Set(slots.map(([,slot])=>slot.medicineId)).size<slots.length;
+  const rows=dosePeriods.flatMap(([period])=>slots.filter(([,slot])=>slot.period===period).map(([id,slot])=>
+    row('pill','violet',catalog()[slot.medicineId].name,dosePeriodLabel(slot.period)+' · '+slot.dose,'dosePlanForm',id)));
+  const available=medicineList().some(([,item])=>!item.archived);
+  showDialog(t('План приёма лекарств'),'<div class="mm-form">'
+    +(slots.length?block(rows):empty(t('В плане пока нет приёмов.')))
+    +(repeated?'<p class="mm-hint">'+t('Если приёмов одного препарата несколько, ручная запись засчитывается по времени: утро — до 12:00, день — до 17:00, затем вечер.')+'</p>':'')
+    +(available?btn(t('Добавить приём в план'),'dosePlanForm','','primary')
+      :btn(t('Добавить препарат'),'medicineEdit','','primary'))
+    +(slots.length?btn(plan.enabled?t('Приостановить план'):t('Включить план'),'toggleDosePlan','','ghost'):'')
+    +'</div>');
+}
+function dosePlanForm(id='') {
+  const slot=journal.dosePlan?.slots[id]||{};
+  const medicines=medicineList().filter(([,item])=>!item.archived)
+    .map(([id,item])=>({id,label:item.name,icon:'pill',color:'violet'}));
+  if(!medicines.length)return;
+  let selected=slot.medicineId||medicines[0].id;
+  form(id?t('План приёма лекарств'):t('Добавить приём в план'),'planSave',id,
+    fLabel(t('Препарат'),choose('medicineId',medicines,selected))
+    +fLabel(t('Время дня'),choose('period',dosePeriods.map(([id,label])=>({id,label})),slot.period))
+    +fLabel(t('Доза по плану'),textField('dose',slot.dose||catalog()[selected].usualDose,'required maxlength="60"')),
+    t('Сохранить'),id?btn(t('Удалить из плана'),'askRemovePlanDose',id,'danger'):'');
+  const fields=dialog.querySelector('form').elements;
+  fields.medicineId.addEventListener('change',()=>{
+    if(fields.medicineId.value===selected)return;
+    selected=fields.medicineId.value;
+    fields.dose.value=catalog()[selected].usualDose;
+  });
+}
+async function mutateDosePlan(action,id='',extra={}) {
+  requestBusy=true;
+  try {
+    const result=await call('change',{action,id,version:journal.version,day:journal.dosePlan.day,...extra});
+    accept(result);
+    render();
+    if(action==='planToggle')dosePlanSettings();
+    const marked=result.savedFollowUpAt
+      ?t('Замер запланирован ·')+' '+stamp(localDateTime(new Date(result.savedFollowUpAt*1000)))
+      :t('Приём отмечен');
+    showToast(action==='planMark'?marked:action==='planUndo'?t('Отметка отменена'):t('Сохранено'));
+  } catch(issue) {
+    showToast(issue.message);
+  } finally {requestBusy=false;}
+}
 function medicinesPage() {
   const active=medicineList().filter(([,item])=>!item.archived);
   const archived=medicineList().filter(([,item])=>item.archived);
   return pageHead(t('Лекарства'),t('Справочник препаратов'),ownJournal()?iconButton('plus',t('Добавить препарат'),'medicineEdit'):'')
+    +todayDosePlan()+dosePlanWeek()
     +(active.length?'<div class="mm-block">'+active.map(([id,item])=>'<div class="pressure-medicine">'
       +row('pill','violet',item.name,medicineSubtitle(item),'medicineDetails',id,'','',null,item.comment)
       +(canEditDiary()?'<button type="button" class="btn tinted sm" data-act="quickDose" data-id="'+esc(id)+'" aria-label="'+esc((t('Записать приём:')+' ')+item.name)+('">'+t('Приём')+'</button>'):'')+'</div>').join('')+'</div>'
       :ownJournal()?('<div class="card mm-form"><p>'+t('Добавьте препарат, чтобы записывать приём из списка.')+'</p>')+btn(t('Добавить препарат'),'medicineEdit','','primary')+'</div>':empty(t('Справочник пока пуст.')))
-    +(archived.length?section(t('Архив'))+block(archived.map(([id,item])=>row('pill','violet',item.name,medicineSubtitle(item),'medicineDetails',id,'','',null,item.comment))):'');
+    +(archived.length?section(t('Архив'))+block(archived.map(([id,item])=>row('pill','violet',item.name,medicineSubtitle(item),'medicineDetails',id,'','',null,item.comment))):'')
+    +(journal.dosePlan?'<div class="pressure-space">'+block([row('calendar','sky',t('План приёма лекарств'),
+      journal.dosePlan.enabled?t('План включён'):t('План выключен'),'dosePlanSettings')])+'</div>':'');
 }
 function medicineForm(id='',logAfter=false) {
   const item=catalog()[id]||{};
@@ -9647,6 +10357,7 @@ function settingsRows(query='') {
     ]],
     [t('Приложение'),[
       ['sun','gold',t('Внешний вид'),t('Название, тема и цвет акцента'),'appearance','',t('Размер текста')],
+      ['globe','sky',t('Язык'),languageName(),'languageSettings'],
       ['download','brand',t('Установить приложение'),t('Добавить ярлык на главный экран'),'installApp'],
     ]],
     [t('Аккаунт и доступ'),[
@@ -9662,6 +10373,9 @@ function settingsRows(query='') {
     [t('Дневники'),[
       ['home','brand',t('Мой дневник'),t('Вернуться к своим записям'),'openWorkspace'],
       ['link','violet',t('Общие дневники'),t('Дневники, к которым есть доступ'),'go','settings/sharing'],
+    ]],
+    [t('Приложение'),[
+      ['globe','sky',t('Язык'),languageName(),'languageSettings'],
     ]],
     [t('Доступ'),[
       ['shield','red',t('Отказаться от доступа'),t('Убрать этот дневник из списка общих'),'leaveAsk'],
@@ -9701,7 +10415,8 @@ function settingsPage() {
     +('<input class="field" id="pressure-settings-search" type="search" aria-label="'+t('Поиск по настройкам')+'" placeholder="'+t('Поиск по настройкам')+'"></label>');
   return pageHead(t('Настройки'),ownJournal()?'':journal.ownerName,iconButton('back',t('На главную'),'go',''))
     +search+(ownJournal()?profileCard():'')+'<div id="pressure-settings-results">'+settingsRows()+'</div>'
-    +(walletAvailable?walletLink('MyWorld Money'):'')+languageLinks()+sourceLink();
+    +(walletAvailable?walletLink('MyWorld Money'):'')
+    +`<p class="mm-release">${t('Версия приложения')} · <a href="https://github.com/renat2985/pressure/releases/tag/<?= PRESSURE_RELEASE ?>" target="_blank" rel="noopener"><?= PRESSURE_RELEASE ?></a></p>`+sourceLink();
 }
 const reminderLabels={morning:t('Утренний замер'),evening:t('Вечерний замер')};
 const reminderNotice=document.querySelector('#pressure-reminder');
@@ -9765,10 +10480,46 @@ function updatePushPanel() {
       :!pushStatus.key?('<p class="mm-hint">'+t('Для отправки push на сервере нужны PHP cURL и OpenSSL.')+'</p>')
       :'<div class="mm-actions">'+btn(enabled?t('Отключить push'):t('Включить push'),'togglePush','','tinted sm',pushWorking||!pushRegistration)
         +(enabled?btn(t('Тест push'),'testPush','','ghost sm',pushWorking):'')+'</div>'
-        +'<p class="mm-hint">'+(pushStatus.workerActive?t('Серверный планировщик работает.'):t('Для push при закрытом дневнике настройте на сервере запуск php pressure.php --send-reminders раз в минуту.'))+'</p>')
+        +'<p class="mm-hint">'+(pushStatus.workerActive?t('Серверный планировщик работает.'):t('Для push при закрытом дневнике запускайте cron раз в минуту.'))+'</p>')
     +(pushError?'<p class="mm-danger" role="status">'+esc(pushError)+'</p>':'')
+    +((journal.administration||(!journal.accounts&&!journal.walletAccounts))
+      ?btn(t('Cron через HTTPS'),'cronSettings','','tinted sm'):'')
     +'<div class="mm-actions">'+btn(soundEnabled?t('Выключить звук в дневнике'):t('Включить звук в дневнике'),'toggleSound','','tinted sm')+'</div>'
     +('<p class="mm-hint">'+t('Звук в открытом дневнике можно включить здесь. Звук системных уведомлений задаётся в настройках устройства.')+'</p>');
+}
+function cronSettings() {
+  showDialog(t('Cron через HTTPS'),'<div id="pressure-cron-panel" class="mm-form">'
+    +'<p class="mm-hint">'+t('Новый ключ заменит предыдущий. Скопируйте команду сразу после создания.')+'</p>'
+    +btn(t('Создать ключ и команду'),'createCronKey','','primary')
+    +'<p class="mm-error" role="alert"></p></div>');
+}
+async function createCronKey(id,button) {
+  const panel=button.closest('#pressure-cron-panel');
+  if(!panel||button.disabled)return;
+  button.disabled=true;
+  try {
+    const {key}=await call('change',{action:'cronKeyRotate'});
+    if(!dialog.open||!panel.isConnected)return;
+    const url=new URL(location.pathname,location.origin);
+    url.searchParams.set('cron','reminders');
+    const command="/usr/bin/wget -q -O /dev/null --tries=1 --timeout=45 --max-redirect=0 --post-data=run=1"
+      +" --header='X-Pressure-Cron-Key: "+key+"' '"+url.href+"'";
+    panel.innerHTML=fLabel(t('Команда для планировщика'),
+      '<textarea class="field" rows="5" id="pressure-cron-command" readonly spellcheck="false">'+esc(command)+'</textarea>')
+      +'<p class="mm-hint">'+t('Вставьте команду в планировщик и выберите запуск каждую минуту.')+'</p>'
+      +btn(t('Копировать команду'),'copyCronCommand','','primary');
+    panel.querySelector('[data-act="copyCronCommand"]').focus({preventScroll:true});
+  } catch (issue) {
+    panel.querySelector('.mm-error').textContent=issue.message;
+  } finally {
+    button.disabled=false;
+  }
+}
+async function copyCronCommand() {
+  const input=dialog.querySelector('#pressure-cron-command');
+  if(!input)return;
+  try {await navigator.clipboard.writeText(input.value);showToast(t('Команда скопирована'));}
+  catch {input.focus();input.select();}
 }
 async function syncPushTimezone(subscription) {
   let previous;
@@ -10137,6 +10888,7 @@ function render(navigation='PUSH') {
 }
 function resetHistory() {query=filteredDay=filterType=filterTag='';}
 const actions={
+  languageSettings, changeLanguage,
   toggleRegistration:()=>{registering=!registering;loginPage();},
   walletLoginForm:()=>form(t('Войти с аккаунтом MyWorld'),'login','',accountFields(false)
     +fLabel(t('Пароль'),textField('password','','type="password" maxlength="72" autocomplete="current-password" required'))
@@ -10212,6 +10964,21 @@ const actions={
     render();
     app.querySelector('[data-act="doseChartView"][aria-pressed=true]')?.focus();
   },
+  usageMetric:id=>{
+    if(!['count','amount'].includes(id))return;
+    usageMetric=id;
+    render();
+    app.querySelector('[data-act="usageMetric"][aria-pressed=true]')?.focus();
+  },
+  doseUsageRange:id=>{
+    const [first,last]=id.split('|');
+    const items=ordered().filter(([,entry])=>{
+      if(entry.type!=='dose'||(usageMedicine&&medicineKey(entry)!==usageMedicine))return false;
+      const day=entryDay(entry);
+      return day>=first&&day<=last;
+    });
+    if(items.length)showDialog(doseUsageRange(first,last),journalBlock(items,true));
+  },
   openStatDay:id=>{resetHistory();filteredDay=id;go('history');},
   timelineDose:id=>{
     const simultaneous=ordered().filter(([,entry])=>entry.type==='dose'&&String(entry.timestamp)===id);
@@ -10225,6 +10992,11 @@ const actions={
   newMedicineForDose:()=>medicineForm('',true),
   medicineEdit:id=>medicineForm(id),
   medicineDetails,
+  dosePlanSettings,dosePlanForm,
+  toggleDosePlan:()=>mutateDosePlan('planToggle','',{enabled:!journal.dosePlan.enabled}),
+  askRemovePlanDose:id=>form(t('Удалить приём из плана?'),'planRemove',id,'',t('Удалить из плана')),
+  markPlanDose:id=>mutateDosePlan('planMark',id),
+  undoPlanDose:id=>mutateDosePlan('planUndo',id,{entryId:journal.dosePlan.today[id]}),
   archiveAsk:id=>{
     const item=catalog()[id];
     if(!item)return;
@@ -10237,7 +11009,7 @@ const actions={
   appearance:()=>appearance(),
   compareSettings:()=>appearance(true),
   statsPreferences,
-  reminderSettings,dismissReminder,dismissPostDose,toggleSound,togglePush,testPush,
+  reminderSettings,dismissReminder,dismissPostDose,toggleSound,togglePush,testPush,cronSettings,createCronKey,copyCronCommand,
   help,installApp,
   printReport,
   download:id=>{location.href='?api='+id;},
@@ -10255,6 +11027,39 @@ function showToast(message,repeat=false) {
   clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>toast.hidden=true,repeat?8500:3800);
 }
+function setLoginLanguageOpen(menu, open) {
+  menu.querySelector('.login-language-trigger').setAttribute('aria-expanded', String(open));
+  menu.querySelector('.login-language-options').hidden = !open;
+}
+function closeLoginLanguageOutside(event) {
+  const menu = document.querySelector('.login-language');
+  if (menu && !menu.contains(event.target)) setLoginLanguageOpen(menu, false);
+}
+// A touch on non-interactive page content may never produce a click in iOS Safari.
+document.addEventListener('touchstart', closeLoginLanguageOutside, {capture:true, passive:true});
+document.addEventListener('pointerdown', closeLoginLanguageOutside, {capture:true, passive:true});
+document.addEventListener('click', event => {
+  const menu = document.querySelector('.login-language');
+  if (!menu) return;
+  const trigger = menu.querySelector('.login-language-trigger');
+  if (trigger.contains(event.target)) {
+    setLoginLanguageOpen(menu, trigger.getAttribute('aria-expanded') !== 'true');
+  } else if (event.target.closest('.login-language-options [aria-current="true"]')) {
+    event.preventDefault();
+    setLoginLanguageOpen(menu, false);
+    trigger.focus({preventScroll:true});
+  } else if (!menu.contains(event.target)) {
+    setLoginLanguageOpen(menu, false);
+  }
+});
+document.addEventListener('keydown', event => {
+  const menu = document.querySelector('.login-language');
+  if (event.key === 'Escape' && menu && !menu.querySelector('.login-language-options').hidden) {
+    event.preventDefault();
+    setLoginLanguageOpen(menu, false);
+    menu.querySelector('.login-language-trigger').focus({preventScroll:true});
+  }
+});
 document.addEventListener('click',event=>{
   const trigger=event.target.closest('.mm-picker-trigger');
   if (trigger) {if(!requestBusy)openPicker(trigger);return;}
@@ -10284,6 +11089,7 @@ document.addEventListener('change',event=>{
   if (field.dataset.filter==='type') filterType=field.value;
   else if (field.dataset.filter==='tag') filterTag=field.value;
   else if (field.dataset.filter==='medicine') {medicine=field.value;selectedDose=null;}
+  else if (field.dataset.filter==='usageMedicine') usageMedicine=field.value;
   else if (field.dataset.filter==='dose') selectedDose=field.value;
   else if (field.dataset.filter==='window') windowHours=Number(field.value);
   else return;
@@ -10370,9 +11176,11 @@ document.addEventListener('submit',async event=>{
     }
     accept(result);
     const logAfter=action==='medicine'&&data.logAfter==='1';
-    if(action!=='reminders'&&!logAfter)dialog.close();
+    const planEdit=action==='planSave'||action==='planRemove';
+    if(action!=='reminders'&&!logAfter&&!planEdit)dialog.close();
     render();
     if(action==='reminders')reminderSettings();
+    if(planEdit)dosePlanSettings();
     if(logAfter)entryForm('dose','',result.savedMedicineId);
     const saved=result.savedFollowUpAt?(t('Замер запланирован ·')+' ')+stamp(localDateTime(new Date(result.savedFollowUpAt*1000))):t('Сохранено');
     showToast(action==='delete'?t('Запись удалена'):action==='restore'?t('Журнал восстановлен'):saved,
@@ -10401,6 +11209,7 @@ function refreshSession() {
           ||next.canEdit!==journal.canEdit||next.registrationOpen!==journal.registrationOpen||next.remembered!==journal.remembered
           ||JSON.stringify(next.shared)!==JSON.stringify(journal.shared)||JSON.stringify(next.shares)!==JSON.stringify(journal.shares)
           ||JSON.stringify(next.administration)!==JSON.stringify(journal.administration)
+          ||JSON.stringify(next.dosePlan?.today)!==JSON.stringify(journal.dosePlan?.today)
           ||today()!==renderedDay||browserTimezone()!==renderedZone){accept(next);render();renderedDay=today();renderedZone=browserTimezone();void restorePushTimezone();}
       return true;
     } catch (issue) {
@@ -10571,6 +11380,24 @@ function enableSheetSwipe(sheet) {
 }
 enableSheetSwipe(dialog);
 enableSheetSwipe(pickerDialog);
+<?php if (is_file(__DIR__.'/money-assets/app-gestures.js')): ?>
+let sharedPageGestures;
+try {
+  sharedPageGestures = await import('./money-assets/app-gestures.js?v=2');
+} catch {}
+if (sharedPageGestures) {
+  sharedPageGestures.bindAppGestures({
+    app, nav, pullStatus:document.querySelector('#mm-pull-status'), route,
+    canInteract:canRefreshSession, canRefresh:canRefreshSession,
+    text:{pull:t('Pull down to refresh'), release:t('Release to refresh'), refreshing:t('Refreshing…')},
+    refresh:async () => {
+      const refreshed=await refreshSession();
+      if (refreshed===true) showToast(t('Data refreshed.'));
+      else if (canRefreshSession()) showToast(t('Could not refresh data. Please try again.'));
+    },
+  });
+} else {
+<?php endif; ?>
 const pullStatus=document.querySelector('#mm-pull-status');
 const refreshDistance=76;
 let pageSwipe;
@@ -10595,8 +11422,8 @@ async function refreshNow() {
   pullStatus.hidden=false;
   try {
     const refreshed=await refreshSession();
-    if (refreshed===true) showToastt('Data refreshed.');
-    else if (canRefreshSession()) showToastt('Could not refresh data. Please try again.');
+    if (refreshed===true) showToast(t('Data refreshed.'));
+    else if (canRefreshSession()) showToast(t('Could not refresh data. Please try again.'));
   } finally {
     showingRefresh=false;
     pullStatus.hidden=true;
@@ -10656,6 +11483,9 @@ app.addEventListener('touchend', event=>{
   } else if (swipe.axis==='y' && swipe.distance>=refreshDistance && window.scrollY<=1) void refreshNow();
 },{passive:true});
 app.addEventListener('touchcancel',resetPageSwipe,{passive:true});
+<?php if (is_file(__DIR__.'/money-assets/app-gestures.js')): ?>
+}
+<?php endif; ?>
 document.addEventListener('visibilitychange',refreshSession);
 window.addEventListener('pageshow',event=>{if(event.persisted)void refreshSession();});
 document.addEventListener('visibilitychange',updateReminder);
